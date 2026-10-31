@@ -568,6 +568,15 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 .fix ol, .fix ul { margin: 0; padding-left: 20px; }
 .fix li { margin: 4px 0; overflow-wrap: anywhere; }
 .fix-error { border-left: 3px solid var(--bad); white-space: pre-wrap; word-break: break-word; }
+/* Each cause is one numbered block with its own check and fix. */
+.fix ol.causes { list-style: none; padding: 0; margin: 0; counter-reset: cause; display: grid; gap: 12px; }
+.fix li.cause { counter-increment: cause; position: relative; margin: 0; padding: 14px 16px 16px 48px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.fix li.cause::before { content: counter(cause); position: absolute; left: 14px; top: 13px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 600; line-height: 20px; text-align: center; }
+.cause-why { margin: 0; }
+.cause-label { margin: 12px 0 6px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.cause-check { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cause-fix { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .fix li.cause { padding: 12px 12px 14px 40px; } .fix li.cause::before { left: 10px; top: 11px; } }
 #doctor-best:not(:empty) { margin: 0 0 14px; }
 .pg-goal-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
 .pg-goal-row .pg-goal { margin: 0; }

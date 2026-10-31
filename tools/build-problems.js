@@ -29,17 +29,17 @@ function build() {
       <h3>${esc(d.status)}</h3>
       <h4>The error</h4>
       <pre class="fix-error"><code>${esc(d.error)}</code></pre>
-      <h4>Why it happens</h4>
+      <h4>What it means</h4>
       <p>${esc(d.meaning)}</p>
-      <h4>Likely causes</h4>
-      <ul>
-${d.causes.map((c) => `        <li>${esc(c)}</li>`).join("\n")}
-      </ul>
-      <h4>Confirm</h4>
-      <pre><code>${esc(d.commands.join("\n"))}</code></pre>
-      <h4>Fix</h4>
-      <ol>
-${d.fix.map((f) => `        <li>${esc(f)}</li>`).join("\n")}
+      <h4>${d.causes.length > 1 ? "Causes, most likely first" : "Cause"}</h4>
+      <ol class="causes">
+${d.causes.map((c) => `        <li class="cause">
+          <p class="cause-why">${esc(c.why)}</p>
+          <p class="cause-label">Check</p>
+          <pre class="cause-check"><code>${esc(c.check.join("\n"))}</code></pre>
+          <p class="cause-label">Fix</p>
+          <p class="cause-fix">${esc(c.fix)}</p>
+        </li>`).join("\n")}
       </ol>
       <h4>Prevent it</h4>
       <p>${esc(d.prevent)}</p>
@@ -55,7 +55,7 @@ ${d.fix.map((f) => `        <li>${esc(f)}</li>`).join("\n")}
   <meta name="description" content="${esc(`Docker errors and how to fix them: ${Q.doctor.length} problems, each with the exact error message, what it means, how to confirm it, the fix and how to prevent it.`)}">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Docker problems and fixes">
-  <meta property="og:description" content="Exact Docker error messages with causes, confirming commands, fixes and prevention.">
+  <meta property="og:description" content="Exact Docker error messages, what they mean, each cause with a check that confirms it and its fix, and prevention.">
   <meta property="og:url" content="${Q.site}problems.html">
   <link rel="canonical" href="${Q.site}problems.html">
   <title>Docker problems and fixes</title>

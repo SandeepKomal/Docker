@@ -388,7 +388,7 @@
   // contains every meaningful word.
   const STOP = new Set(["the", "a", "an", "to", "of", "and", "or", "in", "on", "at", "for", "is", "it", "by", "with", "from", "error", "response", "daemon", "docker", "unknown", "see", "help", "run", "more", "information"]);
   const terms = (s) => s.toLowerCase().replace(/\b[0-9a-f]{12,}\b/g, " ").split(/[^a-z0-9_.$-]+/).map((t) => t.replace(/^[.-]+|[.-]+$/g, "")).filter((t) => t.length > 1 && !STOP.has(t));
-  const docText = Q.doctor.map((d) => terms([d.id, d.status, d.error, d.meaning, ...d.causes, ...d.commands, ...d.fix].join(" ")));
+  const docText = Q.doctor.map((d) => terms([d.id, d.status, d.error, d.meaning, ...d.causes.flatMap((c) => [c.why, ...c.check, c.fix])].join(" ")));
   function doctorScores(q) {
     const want = [...new Set(terms(q))];
     return docText.map((words) => (want.length ? want.filter((w) => words.some((x) => x === w || (w.length > 3 && x.startsWith(w)))).length / want.length : 1));
@@ -446,10 +446,13 @@
     $("#doctor-out").replaceChildren(h("article.card.fix", { id: "fix-" + d.id },
       h("div.fix-head", null, h("h3", null, d.status), copyLink("fix/" + d.id, "problem")),
       h("h4", null, "The error"), h("pre.fix-error", null, h("code", null, d.error)),
-      h("h4", null, "Why it happens"), h("p", null, d.meaning),
-      h("h4", null, "Likely causes"), h("ul", null, d.causes.map((c) => h("li", null, c))),
-      h("h4", null, "Confirm"), h("pre", null, h("code", null, d.commands.join("\n"))),
-      h("h4", null, "Fix"), h("ol", null, d.fix.map((f) => h("li", null, /^(docker|sudo|echo|chmod|newgrp|cat|ls|df) /.test(f) ? h("code", null, f) : f))),
+      h("h4", null, "What it means"), h("p", null, d.meaning),
+      h("h4", null, d.causes.length > 1 ? "Causes, most likely first" : "Cause"),
+      // Each cause carries its own check and its own fix, so nothing has to be matched up.
+      h("ol.causes", null, d.causes.map((c) => h("li.cause", null,
+        h("p.cause-why", null, c.why),
+        h("p.cause-label", null, "Check"), h("pre.cause-check", null, h("code", null, c.check.join("\n"))),
+        h("p.cause-label", null, "Fix"), h("p.cause-fix", null, c.fix)))),
       h("h4", null, "Prevent it"), h("p", null, d.prevent),
       // Fixing is the way in; the point is to learn it, so every answer ends in practice.
       h("div.learn-it", null,

@@ -51,7 +51,15 @@ assert.ok(Q.doctor.length >= 40, "at least 40 troubleshooting entries");
 for (const d of Q.doctor) {
   assert.match(d.id, /^[a-z0-9-]+$/, `doctor "${d.status}": id for #fix/<id>`);
   for (const k of ["status", "error", "meaning", "prevent"]) assert.ok(typeof d[k] === "string" && d[k].length > 3, `doctor ${d.id}: ${k}`);
-  for (const k of ["causes", "commands", "fix", "scenarios"]) assert.ok(Array.isArray(d[k]) && d[k].length, `doctor ${d.id}: ${k}`);
+  for (const k of ["causes", "scenarios"]) assert.ok(Array.isArray(d[k]) && d[k].length, `doctor ${d.id}: ${k}`);
+  // Each cause is explained and comes with its own read-only check and its own fix.
+  for (const [i, c] of d.causes.entries()) {
+    const where = `doctor ${d.id}: cause ${i + 1}`;
+    assert.ok(typeof c.why === "string" && c.why.length > 10, `${where}: why`);
+    assert.ok(Array.isArray(c.check) && c.check.length && c.check.every((x) => typeof x === "string" && x.includes("#")), `${where}: check commands, each with a comment saying what to look for`);
+    assert.ok(typeof c.fix === "string" && c.fix.length > 3, `${where}: fix`);
+  }
+  assert.ok(!("commands" in d) && !("fix" in d), `doctor ${d.id}: confirm and fix belong to each cause`);
   assert.ok(Q.levels.some((l) => l.id === d.level), `doctor ${d.id} links to a missing level`);
 }
 assert.strictEqual(new Set(Q.doctor.map((d) => d.id)).size, Q.doctor.length, "doctor ids must be unique");

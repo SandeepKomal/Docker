@@ -37,7 +37,7 @@
   }
 
   function create(doctor) {
-    const vocab = doctor.map((d) => new Set(words([d.status, d.error, d.meaning, ...d.causes].join(" "))));
+    const vocab = doctor.map((d) => new Set(words([d.status, d.error, d.meaning, ...d.causes.map((c) => c.why)].join(" "))));
     const df = new Map();
     for (const set of vocab) for (const w of set) df.set(w, (df.get(w) || 0) + 1);
     const weight = (w) => Math.log((doctor.length + 1) / df.get(w));
