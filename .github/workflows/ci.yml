@@ -21,6 +21,9 @@ jobs:
       - name: Site data is complete, and problems.html is current
         run: node tests/check_site_data.js
 
+      - name: Error search answers real pasted errors, and only those
+        run: node tests/check_doctor_search.js
+
       - name: Playground simulator
         run: node tests/check_playground.js
 

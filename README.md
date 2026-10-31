@@ -247,8 +247,9 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md).
 To run the checks locally (Node.js, no dependencies):
 
 ```bash
-node tests/check_site_data.js && node tests/check_playground.js && node tests/check_xray.js && node tests/fuzz_playground.js
+node tests/check_site_data.js && node tests/check_doctor_search.js && node tests/check_playground.js && node tests/check_xray.js && node tests/fuzz_playground.js
 node tools/build-problems.js   # after changing troubleshooting entries in site/data.js
+# a new troubleshooting entry needs match patterns (its own error lines) and a real pasted error in tests/doctor_corpus.json
 ```
 
 ## Security

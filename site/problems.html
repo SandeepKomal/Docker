@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Docker errors and how to fix them: 54 problems, each with the exact error message, what it means, how to confirm it, the fix and how to prevent it.">
+  <meta name="description" content="Docker errors and how to fix them: 66 problems, each with the exact error message, what it means, how to confirm it, the fix and how to prevent it.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Docker problems and fixes">
   <meta property="og:description" content="Exact Docker error messages with causes, confirming commands, fixes and prevention.">
@@ -19,7 +19,7 @@
   <main class="wrap problems">
     <p class="eyebrow"><a href="index.html">DevOps Nimbus · Docker</a></p>
     <h1>Docker problems and fixes</h1>
-    <p class="lede">54 problems people meet with Docker, each with the exact error, why it happens, how to confirm it, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>.</p>
+    <p class="lede">66 problems people meet with Docker, each with the exact error, why it happens, how to confirm it, the fix and how to prevent it. Then learn it for good: break and fix each one yourself in the <a href="index.html#pg-title">browser playground</a>.</p>
     <nav class="card problems-index" aria-label="Problems">
       <h2>Docker itself</h2>
       <ul>
@@ -41,6 +41,7 @@
         <li><a href="#bad-option">node: bad option (arguments replaced CMD)</a></li>
         <li><a href="#restarting">Restarting (1) over and over</a></li>
         <li><a href="#no-user">unable to find user</a></li>
+        <li><a href="#exec-no-such-file">exec ...: no such file or directory (entrypoint)</a></li>
       </ul>
       <h2>Cannot create or start it</h2>
       <ul>
@@ -49,6 +50,9 @@
         <li><a href="#not-running">container is not running (docker exec)</a></li>
         <li><a href="#min-memory">Minimum memory limit allowed is 6MB</a></li>
         <li><a href="#memoryswap">Memory limit should be smaller than already set memoryswap limit</a></li>
+        <li><a href="#no-such-container">No such container</a></li>
+        <li><a href="#invalid-reference">invalid reference format</a></li>
+        <li><a href="#not-a-tty">the input device is not a TTY</a></li>
       </ul>
       <h2>Cannot reach it</h2>
       <ul>
@@ -58,6 +62,7 @@
         <li><a href="#econnrefused-localhost">ECONNREFUSED 127.0.0.1</a></li>
         <li><a href="#host-internal">host.docker.internal not found on Linux</a></li>
         <li><a href="#exposed-port">A published port is open despite ufw</a></li>
+        <li><a href="#network-not-found">network not found</a></li>
       </ul>
       <h2>Files and permissions</h2>
       <ul>
@@ -66,6 +71,8 @@
         <li><a href="#read-only">Read-only file system</a></li>
         <li><a href="#not-permitted">Operation not permitted (capabilities)</a></li>
         <li><a href="#data-lost">Data gone after re-creating a container</a></li>
+        <li><a href="#mount-not-directory">not a directory: mount a directory onto a file</a></li>
+        <li><a href="#volume-in-use">volume is in use</a></li>
       </ul>
       <h2>Security findings</h2>
       <ul>
@@ -81,6 +88,8 @@
         <li><a href="#unknown-instruction">dockerfile parse error: unknown instruction</a></li>
         <li><a href="#run-failed">did not complete successfully: exit code</a></li>
         <li><a href="#secret-in-image">A secret found in an image</a></li>
+        <li><a href="#no-dockerfile">failed to read dockerfile: no such file</a></li>
+        <li><a href="#image-in-use">unable to delete image (must be forced)</a></li>
       </ul>
       <h2>Registries and upgrades</h2>
       <ul>
@@ -92,6 +101,9 @@
         <li><a href="#stale-tag">Running an old version of :latest</a></li>
         <li><a href="#platform-mismatch">does not match the detected host platform</a></li>
         <li><a href="#pg-incompatible">database files are incompatible with server</a></li>
+        <li><a href="#push-denied">denied: requested access to the resource is denied (push)</a></li>
+        <li><a href="#registry-timeout">Cannot reach the registry (timeout or DNS)</a></li>
+        <li><a href="#insecure-registry">server gave HTTP response to HTTPS client</a></li>
       </ul>
       <h2>Compose and operations</h2>
       <ul>
@@ -460,6 +472,31 @@ docker run --rm --entrypoint cat &lt;image&gt; /etc/passwd</code></pre>
       <p>Prefer numeric USER 10001:10001 in images; it also makes file ownership predictable.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/perms">Permission denied</a>, then take <a href="index.html#path">Level 09 · Users and permissions</a>. <a href="index.html#fix/no-user">Open in DevOps Nimbus Docker</a>.</p>
     </section>
+    <section class="card fix problem" id="exec-no-such-file">
+      <h3>exec ...: no such file or directory (entrypoint)</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>exec /docker-entrypoint.sh: no such file or directory</code></pre>
+      <h4>Why it happens</h4>
+      <p>The file is in the image, but the kernel cannot run it: the interpreter its first line names is missing, or a binary's loader is missing.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>Windows line endings: the first line reads #!/bin/sh\r, and there is no /bin/sh\r</li>
+        <li>The script starts with #!/bin/bash in an image without bash (alpine)</li>
+        <li>A binary built against glibc copied into an alpine (musl) or scratch image</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>docker run --rm --entrypoint sh &lt;image&gt; -c 'head -1 /docker-entrypoint.sh | od -c'   # \r before \n means Windows endings
+docker run --rm --entrypoint sh &lt;image&gt; -c 'ls -l /bin/sh /bin/bash'</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>sed -i 's/\r$//' docker-entrypoint.sh, then rebuild</li>
+        <li>Or start the script with #!/bin/sh, or install bash in the image</li>
+        <li>For a Go binary, build it static (CGO_ENABLED=0) or use a base image with glibc</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Add *.sh text eol=lf to .gitattributes, so scripts keep Unix line endings on every checkout.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/exit127">Executable not found</a>, then take <a href="index.html#path">Level 03 · Your first Dockerfile</a>. <a href="index.html#fix/exec-no-such-file">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
     <h2 class="section-title">Cannot create or start it</h2>
     <section class="card fix problem" id="name-conflict">
       <h3>Conflict. The container name is already in use</h3>
@@ -566,6 +603,82 @@ docker logs &lt;name&gt;</code></pre>
       <h4>Prevent it</h4>
       <p>Set both flags together whenever you change a limit.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/oom">OOMKilled</a>, then take <a href="index.html#path">Level 12 · Limits and OOM</a>. <a href="index.html#fix/memoryswap">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="no-such-container">
+      <h3>No such container</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>Error response from daemon: No such container: web</code></pre>
+      <h4>Why it happens</h4>
+      <p>No container with that name or ID exists on the daemon you are talking to.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>It ran with --rm and was removed when it exited</li>
+        <li>A typo, or the ID of a container that was already removed</li>
+        <li>Compose names containers &lt;project&gt;-&lt;service&gt;-1, not just &lt;service&gt;</li>
+        <li>Another Docker context or host is active (docker context ls)</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>docker ps -a --format '{{.Names}}\t{{.Status}}'
+docker compose ps
+docker context ls</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>Use the exact name from docker ps -a, or docker compose exec &lt;service&gt; ... inside a Compose project</li>
+        <li>If it was started with --rm, start it again without --rm to keep it after it exits</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Give containers a fixed --name in scripts, and use docker compose commands with service names inside a Compose project.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/conflict">Name already in use</a>, then take <a href="index.html#path">Level 00 · Your first container</a>. <a href="index.html#fix/no-such-container">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="invalid-reference">
+      <h3>invalid reference format</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>docker: invalid reference format: repository name must be lowercase.</code></pre>
+      <h4>Why it happens</h4>
+      <p>The word Docker read as the image name is not a valid name[:tag].</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>Capital letters: image names must be lowercase (myapp, not MyApp)</li>
+        <li>An empty variable left a trailing colon: shop:$TAG with TAG unset gives shop:</li>
+        <li>A space in a path, as in -v $(pwd):/app in a folder with a space, so part of the path is read as the image</li>
+        <li>A dash copied from a web page (– instead of -), so the flag is read as the image name</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>set -x   # then run the script again to see the command exactly as the shell expanded it</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>Use lowercase image names</li>
+        <li>Quote paths: -v &quot;$(pwd)&quot;:/app</li>
+        <li>Give variables a default: ${TAG:-latest}</li>
+        <li>Retype the flags by hand</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Quote every variable in scripts and set tags explicitly, so an empty or spaced value cannot become part of the image name.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/typo">pull access denied</a>, then take <a href="index.html#path">Level 01 · Images and tags</a>. <a href="index.html#fix/invalid-reference">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="not-a-tty">
+      <h3>the input device is not a TTY</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>the input device is not a TTY</code></pre>
+      <h4>Why it happens</h4>
+      <p>-t asks for a terminal, but the command's input is not one: a CI job, a cron job, a pipe or a redirect.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>docker run -it or docker exec -it in a CI pipeline or cron job</li>
+        <li>Piping into it: cat dump.sql | docker exec -it db psql</li>
+        <li>Git Bash (mintty) on Windows, which Docker does not see as a terminal</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>tty   # prints 'not a tty' where there is no terminal</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>Drop -t in scripts: docker exec -i db psql -U app &lt; dump.sql</li>
+        <li>Keep -i when you pipe input in; drop both when you do not</li>
+        <li>In Git Bash on Windows, prefix the command: winpty docker exec -it db sh</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Use -it only when you type into the container yourself; scripts and CI use -i or nothing.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/exits">Exits immediately</a>, then take <a href="index.html#path">Level 02 · Why did it exit?</a>. <a href="index.html#fix/not-a-tty">Open in DevOps Nimbus Docker</a>.</p>
     </section>
     <h2 class="section-title">Cannot reach it</h2>
     <section class="card fix problem" id="connect-7">
@@ -707,6 +820,31 @@ sudo ufw status</code></pre>
       <p>Publish only public services; review docker ps PORTS in security checks.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/exposed">Database open to the internet</a>, then take <a href="index.html#path">Level 15 · Container security</a>. <a href="index.html#fix/exposed-port">Open in DevOps Nimbus Docker</a>.</p>
     </section>
+    <section class="card fix problem" id="network-not-found">
+      <h3>network not found</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>Error response from daemon: network app-net not found</code></pre>
+      <h4>Why it happens</h4>
+      <p>The container asks to join a network that does not exist on this daemon.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>The network was never created, or docker network prune removed it</li>
+        <li>Compose prefixes networks with the project name: shop_default, not default</li>
+        <li>An external network in compose.yaml that nobody has created yet</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>docker network ls
+docker compose config   # shows the network names Compose uses</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>docker network create app-net</li>
+        <li>Or use the name docker network ls shows</li>
+        <li>For an external network in Compose, create it first, or drop external: true and let Compose create it</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Create shared networks in the same script or Compose file that uses them, and let Compose own the networks it needs.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/isolated">Different networks</a>, then take <a href="index.html#path">Level 07 · Networks and DNS</a>. <a href="index.html#fix/network-not-found">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
     <h2 class="section-title">Files and permissions</h2>
     <section class="card fix problem" id="module-hidden">
       <h3>Cannot find module after mounting a folder</h3>
@@ -817,6 +955,54 @@ docker image inspect &lt;image&gt; --format '{{json .Config.Volumes}}'</code></p
       <h4>Prevent it</h4>
       <p>Always name volumes for data; back them up.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/datalost">Data gone after re-create</a>, then take <a href="index.html#path">Level 08 · Volumes and bind mounts</a>. <a href="index.html#fix/data-lost">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="mount-not-directory">
+      <h3>not a directory: mount a directory onto a file</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>error mounting &quot;/home/app/nginx.conf&quot; to rootfs at &quot;/etc/nginx/nginx.conf&quot;: ... not a directory: unknown: Are you trying to mount a directory onto a file (or vice-versa)?</code></pre>
+      <h4>Why it happens</h4>
+      <p>A bind mount tried to join a directory and a file. Usually the host file did not exist when the container was first created, so Docker created an empty directory with its name.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>The host path was missing or misspelt the first time; docker run -v creates a directory for a missing source</li>
+        <li>The command ran from another folder, so $(pwd) pointed somewhere else</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>ls -ld /home/app/nginx.conf   # a directory where the file should be
+docker inspect &lt;name&gt; --format '{{json .Mounts}}'</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>Remove the empty directory Docker created: rmdir /home/app/nginx.conf</li>
+        <li>Put the real file there, or fix the path in -v or compose.yaml</li>
+        <li>docker rm &lt;name&gt;, then start it again</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Use --mount type=bind,source=...,target=... in scripts: it fails when the source does not exist instead of creating a directory.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/volmask">Mount hides the app</a>, then take <a href="index.html#path">Level 08 · Volumes and bind mounts</a>. <a href="index.html#fix/mount-not-directory">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="volume-in-use">
+      <h3>volume is in use</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>Error response from daemon: remove pgdata: volume is in use - [3f2a1b9c8d7e]</code></pre>
+      <h4>Why it happens</h4>
+      <p>A container, even a stopped one, still uses the volume, so Docker will not remove it.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>A stopped container still has the volume attached</li>
+        <li>A Compose project was stopped (docker compose stop), not removed</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>docker ps -a --filter volume=pgdata
+docker volume inspect pgdata</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>Back up anything you need first: the data is gone once the volume is removed</li>
+        <li>docker rm &lt;container&gt;   # the container listed in the error</li>
+        <li>docker volume rm pgdata</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Remove a project with docker compose down, and use down -v only when you mean to delete its data.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/datalost">Data gone after re-create</a>, then take <a href="index.html#path">Level 08 · Volumes and bind mounts</a>. <a href="index.html#fix/volume-in-use">Open in DevOps Nimbus Docker</a>.</p>
     </section>
     <h2 class="section-title">Security findings</h2>
     <section class="card fix problem" id="scan-gate">
@@ -1029,6 +1215,55 @@ docker image inspect &lt;image&gt; --format '{{.Config.Env}}'</code></pre>
       <p>Scan images for secrets in CI; keep credential files in .dockerignore.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/secretlayer">Token in a layer</a>, then take <a href="index.html#path">Level 15 · Container security</a>. <a href="index.html#fix/secret-in-image">Open in DevOps Nimbus Docker</a>.</p>
     </section>
+    <section class="card fix problem" id="no-dockerfile">
+      <h3>failed to read dockerfile: no such file</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>ERROR: failed to solve: failed to read dockerfile: open Dockerfile: no such file or directory</code></pre>
+      <h4>Why it happens</h4>
+      <p>docker build looked for a file named Dockerfile in the build context and found none.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>The build ran from another folder, so . is not the project</li>
+        <li>The file has another name (Dockerfile.dev, or Dockerfile.txt saved by an editor)</li>
+        <li>-f points at a path that does not exist</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>ls -la
+docker build -f path/to/Dockerfile -t &lt;image&gt; path/to/context</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>cd to the folder with the Dockerfile, or pass its path with -f</li>
+        <li>Rename the file to Dockerfile, or pass its real name with -f</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Keep the Dockerfile at the root of the build context, and pass -f and the context explicitly in scripts and CI.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/copymissing">COPY: not found</a>, then take <a href="index.html#path">Level 03 · Your first Dockerfile</a>. <a href="index.html#fix/no-dockerfile">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="image-in-use">
+      <h3>unable to delete image (must be forced)</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>Error response from daemon: conflict: unable to delete 5f1c0b7a9e3d (must be forced) - image is being used by stopped container 3f2a1b9c8d7e</code></pre>
+      <h4>Why it happens</h4>
+      <p>A container, even a stopped one, still uses the image, so Docker will not delete it.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>Stopped containers made from the image were never removed</li>
+        <li>A running container uses it (then it cannot be forced at all)</li>
+        <li>Several tags point at the same image ID: docker rmi &lt;id&gt; refuses until you remove the tags by name</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>docker ps -a --filter ancestor=&lt;image&gt;
+docker image ls</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>docker rm &lt;container&gt;   # the container named in the error</li>
+        <li>docker rmi &lt;image&gt;</li>
+        <li>Or clean up in bulk: docker container prune, then docker image prune</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Run short-lived containers with --rm, and clean up with docker system df and the prune commands instead of deleting images one by one.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/diskfull">No space left on device</a>, then take <a href="index.html#path">Level 16 · Troubleshooting and cleanup</a>. <a href="index.html#fix/image-in-use">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
     <h2 class="section-title">Registries and upgrades</h2>
     <section class="card fix problem" id="pull-denied">
       <h3>pull access denied, repository does not exist</h3>
@@ -1205,6 +1440,82 @@ docker run --rm -v &lt;volume&gt;:/data alpine:3.20 cat /data/PG_VERSION</code><
       <h4>Prevent it</h4>
       <p>Pin database images to a major version and upgrade them on purpose.</p>
       <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/pgupgrade">Database files are incompatible</a>, then take <a href="index.html#path">Level 14 · Registries and platforms</a>. <a href="index.html#fix/pg-incompatible">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="push-denied">
+      <h3>denied: requested access to the resource is denied (push)</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>The push refers to repository [docker.io/library/shop]
+denied: requested access to the resource is denied</code></pre>
+      <h4>Why it happens</h4>
+      <p>The registry refused the push: you are not logged in, or the image name points at a namespace you may not write to.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>The image is tagged without your namespace: shop:1.0 pushes to docker.io/library/shop, which only Docker may write to</li>
+        <li>Not logged in to that registry, or logged in as another account</li>
+        <li>The repository belongs to an organization or team that has not given you write access</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>docker image ls --format '{{.Repository}}:{{.Tag}}'
+docker login</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>docker tag shop:1.0 &lt;your-user&gt;/shop:1.0</li>
+        <li>docker login</li>
+        <li>docker push &lt;your-user&gt;/shop:1.0</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Tag images with the full registry and namespace from the start (registry.example.internal/team/shop:1.0), and log in with a token in CI.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/auth">Private registry</a>, then take <a href="index.html#path">Level 14 · Registries and platforms</a>. <a href="index.html#fix/push-denied">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="registry-timeout">
+      <h3>Cannot reach the registry (timeout or DNS)</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>Error response from daemon: Get &quot;https://registry-1.docker.io/v2/&quot;: net/http: request canceled while waiting for connection (Client.Timeout exceeded while awaiting headers)</code></pre>
+      <h4>Why it happens</h4>
+      <p>The Docker daemon could not reach the registry: DNS, a proxy or a firewall is in the way. The daemon makes this connection, not your shell, so your shell's proxy variables do not apply.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>The network needs an HTTP proxy and the daemon has not been given it</li>
+        <li>The host cannot resolve the registry's name (lookup ... server misbehaving)</li>
+        <li>A firewall blocks outbound HTTPS from the host</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>curl -sI https://registry-1.docker.io/v2/   # an HTTP 401 means the registry is reachable
+getent hosts registry-1.docker.io
+docker info | grep -i proxy</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>Give the daemon the proxy in a systemd drop-in, /etc/systemd/system/docker.service.d/http-proxy.conf: [Service] Environment=&quot;HTTPS_PROXY=http://proxy.example.internal:3128&quot;</li>
+        <li>sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart docker</li>
+        <li>Or fix the host's DNS, then pull again</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Set the daemon's proxy (or a registry mirror) as part of host setup, and check that docker info shows it.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/ratelimit">toomanyrequests</a>, then take <a href="index.html#path">Level 14 · Registries and platforms</a>. <a href="index.html#fix/registry-timeout">Open in DevOps Nimbus Docker</a>.</p>
+    </section>
+    <section class="card fix problem" id="insecure-registry">
+      <h3>server gave HTTP response to HTTPS client</h3>
+      <h4>The error</h4>
+      <pre class="fix-error"><code>Error response from daemon: Get &quot;https://registry.example.internal:5000/v2/&quot;: http: server gave HTTP response to HTTPS client</code></pre>
+      <h4>Why it happens</h4>
+      <p>Docker talks to registries over HTTPS, and this registry answered in plain HTTP.</p>
+      <h4>Likely causes</h4>
+      <ul>
+        <li>A local or test registry (the registry:2 image) started without TLS</li>
+        <li>The wrong port: the registry's HTTP port instead of its HTTPS one</li>
+      </ul>
+      <h4>Confirm</h4>
+      <pre><code>curl -sI http://registry.example.internal:5000/v2/
+docker info | grep -A3 'Insecure Registries'</code></pre>
+      <h4>Fix</h4>
+      <ol>
+        <li>Best: give the registry a TLS certificate</li>
+        <li>For a test registry only: add &quot;insecure-registries&quot;: [&quot;registry.example.internal:5000&quot;] to /etc/docker/daemon.json</li>
+        <li>sudo systemctl restart docker</li>
+      </ol>
+      <h4>Prevent it</h4>
+      <p>Serve every registry over TLS, and keep insecure-registries for throwaway test machines. Registries on 127.0.0.0/8 are already allowed over HTTP.</p>
+      <p class="note"><strong>Now learn it:</strong> break and fix it yourself in <a href="index.html#play/x509">x509: unknown authority</a>, then take <a href="index.html#path">Level 14 · Registries and platforms</a>. <a href="index.html#fix/insecure-registry">Open in DevOps Nimbus Docker</a>.</p>
     </section>
     <h2 class="section-title">Compose and operations</h2>
     <section class="card fix problem" id="var-not-set">

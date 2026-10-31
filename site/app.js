@@ -384,8 +384,8 @@
         type: "button", "data-index": index.get(id), "aria-pressed": "false", onclick: () => renderDoctor(index.get(id))
       }, Q.doctor[index.get(id)].status))))));
   }
-  // Pasted error text is long and full of IDs, paths and numbers: score entries by
-  // how many of its meaningful words they contain, instead of asking for all of them.
+  // A word or two typed into the search filters the list: an entry stays when it
+  // contains every meaningful word.
   const STOP = new Set(["the", "a", "an", "to", "of", "and", "or", "in", "on", "at", "for", "is", "it", "by", "with", "from", "error", "response", "daemon", "docker", "unknown", "see", "help", "run", "more", "information"]);
   const terms = (s) => s.toLowerCase().replace(/\b[0-9a-f]{12,}\b/g, " ").split(/[^a-z0-9_.$-]+/).map((t) => t.replace(/^[.-]+|[.-]+$/g, "")).filter((t) => t.length > 1 && !STOP.has(t));
   const docText = Q.doctor.map((d) => terms([d.id, d.status, d.error, d.meaning, ...d.causes, ...d.commands, ...d.fix].join(" ")));
@@ -393,25 +393,49 @@
     const want = [...new Set(terms(q))];
     return docText.map((words) => (want.length ? want.filter((w) => words.some((x) => x === w || (w.length > 3 && x.startsWith(w)))).length / want.length : 1));
   }
-  function renderDoctorList() {
+  // A pasted error names one problem only when it contains that problem's own error
+  // line or code (site/doctor-match.js). Anything weaker is never shown as the answer.
+  const doctorSearch = window.DQMatch.create(Q.doctor);
+  const doctorChip = (i) => h("button.chip", { type: "button", onclick: () => renderDoctor(i) }, Q.doctor[i].status);
+  function renderDoctorList(open) {
     const q = $("#doctor-q").value;
+    const found = doctorSearch(q);
+    // More than a couple of words is a pasted error: show only what it matches.
+    // A word or two (137, denied, port) filters the list instead.
+    const pasted = terms(q).length > 2;
+    const keep = new Set([...found.strong, ...found.related]);
     const scores = doctorScores(q);
-    const long = terms(q).length > 2;
     let shown = 0;
     for (const group of document.querySelectorAll(".doctor-group")) {
       let inGroup = 0;
       for (const b of group.querySelectorAll("button")) {
-        b.hidden = scores[b.dataset.index] < (long ? 0.5 : 1);
+        b.hidden = pasted ? !keep.has(Number(b.dataset.index)) : scores[b.dataset.index] < 1;
         if (!b.hidden) inGroup++;
       }
       group.hidden = !inGroup;
       group.querySelector(".doctor-group-count").textContent = String(inGroup);
       shown += inGroup;
     }
-    // For pasted errors, the closest entries first.
-    const best = q.trim() ? scores.map((s, i) => [s, i]).filter(([s]) => s >= 0.5).sort((x, y) => y[0] - x[0]).slice(0, 3) : [];
-    $("#doctor-best").replaceChildren(...(best.length ? [h("span.muted.small", null, "Best match"), ...best.map(([, i]) => h("button.chip", { type: "button", onclick: () => renderDoctor(i) }, Q.doctor[i].status))] : []));
-    $("#doctor-none").hidden = shown > 0;
+    const best = found.strong.slice(0, 3);
+    $("#doctor-best").replaceChildren(...(best.length ? [h("span.muted.small", null, "Best match"), ...best.map(doctorChip)] : []));
+    const miss = pasted && !best.length;
+    $("#doctor-miss").hidden = !miss;
+    if (miss) {
+      $("#doctor-miss").replaceChildren(...[
+        h("h3", null, "No exact answer for this error yet"),
+        h("p.muted", null, "Search with the key line of the error, the one that says what failed, such as “port is already allocated” or “Exited (137)”."),
+        found.related.length ? h("div.doctor-practise", null, h("span.muted.small", null, "Related, may not apply"), ...found.related.map(doctorChip)) : null].filter(Boolean));
+    }
+    $("#doctor-list").hidden = !shown;
+    $("#doctor-none").hidden = shown > 0 || miss;
+    // A pasted error opens its answer at once, but only a strong one; otherwise an
+    // answer left open from an earlier search would look like the answer to this one.
+    if (open && best.length) renderDoctor(best[0]);
+    else if (miss || (open && pasted)) {
+      $("#doctor-out").replaceChildren();
+      document.querySelectorAll("#doctor-list button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      if (location.hash.startsWith("#fix/")) history.replaceState(null, "", "#doctor");
+    }
   }
   function renderDoctor(index, fromHash) {
     const d = Q.doctor[index];
@@ -626,11 +650,25 @@
   matchMedia("(max-width: 860px)").addEventListener("change", () => renderXray(xrayPick));
   buildDoctorList();
   $("#forget").addEventListener("click", forgetEverything);
-  $("#doctor-list").before(h("div.doctor-practise", { id: "doctor-best", "aria-live": "polite" }));
+  $("#doctor-list").before(h("div.doctor-practise", { id: "doctor-best", "aria-live": "polite" }), h("div.doctor-miss", { id: "doctor-miss", "aria-live": "polite", hidden: true }));
   $("#doctor-list").after(h("p.muted", { id: "doctor-none", hidden: true }, "No problem matches. Paste the error line itself, or try an exit code (137), a word (denied, refused) or a thing (port, volume)."));
-  $("#doctor-q").addEventListener("input", renderDoctorList);
+  // Search boxes are one line: a pasted multi-line error keeps a space between its lines,
+  // instead of the browser running them together.
+  const pasteOneLine = (input, then) => input.addEventListener("paste", (e) => {
+    const text = e.clipboardData && e.clipboardData.getData("text");
+    if (!text || !/[\r\n]/.test(text)) return;
+    e.preventDefault();
+    input.setRangeText(text.replace(/\s*[\r\n]+\s*/g, " ").trim(), input.selectionStart, input.selectionEnd, "end");
+    if (then) then();
+  });
+  pasteOneLine($("#doctor-q"), () => renderDoctorList(true));
+  pasteOneLine($("#door-q"));
+  $("#doctor-q").addEventListener("input", (e) => renderDoctorList(e.inputType === "insertFromPaste"));
   // The home page's "Something broken?" box hands the pasted error to Troubleshoot.
-  const doorGo = () => { $("#doctor-q").value = $("#door-q").value; goTab("doctor", () => { renderDoctorList(); $("#doctor-q").focus(); }); };
+  const doorGo = () => {
+    $("#doctor-q").value = $("#door-q").value;
+    goTab("doctor", () => { $("#doctor-q").focus({ preventScroll: true }); renderDoctorList(true); });
+  };
   $("#door-go").addEventListener("click", doorGo);
   $("#door-q").addEventListener("keydown", (e) => { if (e.key === "Enter") doorGo(); });
   $("#cheat-q").addEventListener("input", renderCheats);
