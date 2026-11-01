@@ -389,13 +389,17 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 .pg-head .section-title { margin-top: 32px; }
 .pg-goal { margin: 0; font-size: .9rem; font-weight: 500; padding: 8px 14px; border-radius: 99px; background: var(--surface); border: 1px solid var(--hair); color: var(--muted); max-width: 100%; }
 .pg-goal.done { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
-.pg-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pg-body { display: grid; grid-template-columns: minmax(0, var(--term, 72%)) 16px minmax(0, 1fr); gap: 16px 0; align-items: start; }
+/* The divider between the terminal and the engine view: a hairline in a 16px grip that app.js drags. */
+.pg-split { align-self: stretch; display: flex; justify-content: center; cursor: col-resize; touch-action: none; outline: none; }
+.pg-split::before { content: ""; width: 1px; border-radius: 2px; background: var(--line); transition: width .15s ease-out, background-color .15s ease-out; }
+.pg-split:is(:hover, :focus-visible, :active)::before { width: 3px; background: var(--accent-fill); }
 .pg-main { display: grid; gap: 16px; min-width: 0; }
 .pg-term { background: #0d1117; color: #e6edf3; border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; cursor: text; border: 1px solid var(--hair); }
 .pg-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
 .pg-bar span { width: 11px; height: 11px; border-radius: 50%; background: #3a3f47; }
 .pg-bar em { margin-left: auto; font-style: normal; font-size: .76rem; color: #8b949e; }
-.pg-out { overflow: auto; padding: 14px 18px 4px; height: 380px; font: 13px/1.6 "SF Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; }
+.pg-out { overflow: auto; padding: 14px 18px 4px; height: clamp(460px, 62vh, 720px); font: 13px/1.6 "SF Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; }
 .pg-line { white-space: pre-wrap; word-break: break-word; min-height: 1.6em; }
 .pg-line.row, .pg-line.head { white-space: pre; word-break: normal; }
 .pg-line.dim, .pg-line.na, .pg-line.head { color: #8b949e; }
@@ -534,7 +538,8 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
   .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .doctor-group, .pg-group { grid-template-columns: 1fr; }
   .doctor-group-name, .pg-group-name { min-height: 0; }
-  .pg-body { grid-template-columns: minmax(0, 1fr); }
+  .pg-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pg-split { display: none; }
   .pg-out { height: 300px; }
   .xray { grid-template-columns: minmax(0, 1fr); }
   #xray-note { position: static; }

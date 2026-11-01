@@ -797,6 +797,61 @@
     else if (e.key === "/" && !typing) { e.preventDefault(); openPalette(); }
   });
 
+  // --- playground split ----------------------------------------------------
+
+  // On desktop the terminal and the engine view share a row. The divider between them follows
+  // a drag 1:1, resists past the limits, settles on a snap width when thrown at one, and
+  // otherwise stays exactly where it is let go. The terminal's share is remembered.
+  function splitter() {
+    const body = $(".pg-body");
+    const bar = $(".pg-split");
+    // Shares are percent of the row. The terminal keeps 420px; the panel keeps 240px beside the 16px divider.
+    const DEFAULT = 72, SNAPS = [72, 82, 58], MIN = 420, PANEL = 240 + 16;
+    let width = 0, share = Number(store.get("split", DEFAULT)) || DEFAULT;
+    const max = () => width - PANEL;
+    const clamp = (px) => Math.min(Math.max(px, MIN), max());
+    const pct = (px) => (px / width) * 100;
+    const x = springy(() => {
+      body.style.setProperty("--term", pct(x.at).toFixed(3) + "%");
+      bar.setAttribute("aria-valuenow", String(Math.round(pct(x.at))));
+    });
+    const keep = () => { share = pct(x.at); store.set("split", Math.round(share * 10) / 10); };
+    const go = (px, velocity = 0, damping = 1) => x.go(px, { velocity, damping, rest: keep });
+    const measure = () => {
+      width = body.getBoundingClientRect().width;
+      if (!width) return; // the playground's tab is hidden
+      bar.setAttribute("aria-valuemin", String(Math.round(pct(MIN))));
+      bar.setAttribute("aria-valuemax", String(Math.round(pct(max()))));
+      x.jump(clamp((share / 100) * width));
+    };
+
+    drag(bar, "clientX", {
+      start: () => { x.set(x.at); return x.at; },
+      move: (want) => {
+        x.set(want < MIN ? MIN - resist(MIN - want, width) : want > max() ? max() + resist(want - max(), width) : want);
+        return x.at;
+      },
+      release: (velocity) => {
+        const aim = clamp(coast(x.at, velocity));
+        const snap = SNAPS.map((s) => clamp((s / 100) * width)).reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a));
+        const flick = Math.abs(velocity) > 300;
+        if (flick || Math.abs(snap - aim) < 24) go(snap, velocity, flick ? 0.8 : 1);
+        else if (x.at !== clamp(x.at)) go(clamp(x.at), velocity);
+        else keep();
+      }
+    });
+    bar.addEventListener("dblclick", () => go(clamp((DEFAULT / 100) * width)));
+    bar.addEventListener("keydown", (e) => {
+      const step = (e.shiftKey ? 0.1 : 0.02) * width;
+      const to = { ArrowLeft: x.at - step, ArrowRight: x.at + step, Home: MIN, End: max(), Enter: (DEFAULT / 100) * width }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      go(clamp(to));
+    });
+    measure();
+    onWidth(body, measure);
+  }
+
   // --- init ----------------------------------------------------------------
 
   $("#quiz-level").append(h("option", { value: "exam" }, `Exam: ${EXAM_SIZE} random questions from every level`));
@@ -837,6 +892,7 @@
   $("#door-go").addEventListener("click", doorGo);
   $("#door-q").addEventListener("keydown", (e) => { if (e.key === "Enter") doorGo(); });
   $("#cheat-q").addEventListener("input", renderCheats);
+  splitter();
   renderFill();
   $("#cheat-fill-box").open = matchMedia("(min-width: 721px)").matches || Object.keys(fills).length > 0;
 
