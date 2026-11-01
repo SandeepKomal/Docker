@@ -786,7 +786,12 @@
       choose(paletteActive);
     }
   });
-  palette.addEventListener("click", (e) => { if (e.target === palette) closePalette(); });
+  // Only a click outside the panel closes it: a press that starts in the input and ends
+  // elsewhere in the panel also reaches the dialog itself.
+  palette.addEventListener("click", (e) => {
+    const r = palette.getBoundingClientRect();
+    if (e.target === palette && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) closePalette();
+  });
   palette.addEventListener("cancel", (e) => { e.preventDefault(); closePalette(); });
   palette.addEventListener("close", () => reveal.jump(0));
   paletteButton.addEventListener("click", openPalette);
