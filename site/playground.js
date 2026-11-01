@@ -4012,6 +4012,7 @@ ${healthcheck ? `    healthcheck:
       b.classList.add("just-solved");
       b.closest(".pg-group").querySelector(".pg-group-count").classList.add("bump");
     }
+    navigator.vibrate?.(10); // one short tick, on the frame the incident is marked solved
     goal.textContent = "Fixed. " + scenario.done;
     goal.className = "pg-goal done";
     print("");

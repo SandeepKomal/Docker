@@ -65,7 +65,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
-  letter-spacing: -.022em;
+  letter-spacing: -.01em;
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
 }
 a { color: var(--accent); text-decoration: none; }
@@ -73,7 +74,7 @@ a:hover { text-decoration: underline; }
 code, pre { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .86em; letter-spacing: 0; }
 :not(pre) > code { background: var(--code-bg); padding: .12em .4em; border-radius: 6px; }
 pre { background: var(--code-bg); padding: 14px 16px; border-radius: var(--radius-sm); overflow-x: auto; margin: 0; line-height: 1.6; }
-h1, h2, h3, h4 { letter-spacing: -.03em; line-height: 1.1; }
+h1, h2, h3, h4 { letter-spacing: -.02em; line-height: 1.1; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
@@ -84,8 +85,9 @@ h1, h2, h3, h4 { letter-spacing: -.03em; line-height: 1.1; }
 .note { color: var(--muted); font-size: .88rem; }
 .lede { color: var(--muted); font-size: 1.15rem; margin: -6px 0 24px; max-width: 680px; }
 
-/* Navigation */
-.top { position: sticky; top: 0; z-index: 20; background: var(--nav); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hair); }
+/* Navigation: a translucent bar that content scrolls under; its hairline shows once it does. */
+.top { position: sticky; top: 0; z-index: 20; background: var(--nav); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.top.scrolled { border-bottom-color: var(--hair); }
 .top-inner { display: flex; align-items: center; gap: 20px; height: 52px; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .95rem; color: var(--text); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
@@ -109,7 +111,7 @@ main { padding-top: 8px; padding-bottom: 64px; min-height: 70vh; }
 /* Hero: centred promise, the image-layers signature on a dark stage, counts, then the sections. */
 .hero { text-align: center; padding: 84px 0 8px; }
 .eyebrow { color: var(--accent); font-weight: 600; font-size: 1.15rem; margin: 0 0 6px; }
-.hero h1 { font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 700; letter-spacing: -.045em; margin: 0 0 18px; line-height: 1.04; }
+.hero h1 { font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 700; letter-spacing: -.02em; margin: 0 0 18px; line-height: 1.04; }
 .hero .sub { color: var(--muted); font-size: clamp(1.15rem, 2.2vw, 1.45rem); line-height: 1.38; max-width: 660px; margin: 0 auto 30px; letter-spacing: -.02em; }
 .ctas { display: flex; gap: 18px; justify-content: center; align-items: center; flex-wrap: wrap; }
 .more { font-size: 1.05rem; }
@@ -120,7 +122,6 @@ main { padding-top: 8px; padding-bottom: 64px; min-height: 70vh; }
   border: 1px solid var(--accent); cursor: pointer; transition: background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
 }
 .pill:hover { text-decoration: none; background: var(--accent-soft); }
-.pill:active { transform: scale(.98); }
 .pill.primary { background: var(--accent-fill); color: var(--on-fill); border-color: var(--accent-fill); }
 .pill.primary:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill); }
 .small-pill { min-height: 36px; padding: 0 18px; font-size: .9rem; }
@@ -358,10 +359,13 @@ select:focus, input[type="search"]:focus { border-color: var(--accent); outline:
 .kbd-btn { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: .8rem; color: var(--muted); background: var(--code-bg); border: 1px solid transparent; border-radius: 99px; padding: 5px 6px 5px 14px; cursor: pointer; transition: border-color .2s; }
 .kbd-btn:hover { border-color: var(--line); }
 kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
-.palette { width: min(600px, calc(100vw - 32px)); margin: 12vh auto auto; padding: 0; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 24px 64px rgba(0, 0, 0, .18), 0 2px 8px rgba(0, 0, 0, .06); }
-.palette::backdrop { background: rgba(0, 0, 0, .28); }
-.palette[open] { animation: pal-in .18s var(--ease); }
-@keyframes pal-in { from { opacity: 0; transform: translateY(-6px) scale(.99); } }
+/* The palette is a material: --p (0 to 1, set by app.js) scales it out of the search button
+   and brings in its opacity, its blur and the dimming behind it together. */
+.palette { --p: 1; width: min(600px, calc(100vw - 32px)); margin: 12vh auto auto; padding: 0; border: 1px solid var(--hair); border-radius: var(--radius); color: var(--text);
+  background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: 0 32px 80px rgba(0, 0, 0, .22), 0 2px 8px rgba(0, 0, 0, .06);
+  -webkit-backdrop-filter: saturate(calc(1 + .8 * var(--p))) blur(calc(30px * var(--p))); backdrop-filter: saturate(calc(1 + .8 * var(--p))) blur(calc(30px * var(--p)));
+  opacity: var(--p); transform: scale(calc(.92 + .08 * var(--p))); transform-origin: var(--ox, 50%) var(--oy, 0); }
+.palette::backdrop { background: rgb(0 0 0 / calc(var(--p, 1) * .28)); }
 #palette-input { width: 100%; font: inherit; font-size: 1.1rem; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--hair); padding: 18px 20px; outline: none; }
 #palette-list { list-style: none; margin: 0; padding: 8px; max-height: 50vh; overflow-y: auto; }
 #palette-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
@@ -445,8 +449,8 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 @media (prefers-color-scheme: dark) {
   .pg-term { border-color: rgba(255, 255, 255, .12); }
   .pg-dot { color: #000; }
-    .palette { box-shadow: 0 24px 64px rgba(0, 0, 0, .6); }
-  .palette::backdrop { background: rgba(0, 0, 0, .55); }
+  .palette { box-shadow: 0 32px 80px rgba(0, 0, 0, .7); }
+  .palette::backdrop { background: rgb(0 0 0 / calc(var(--p, 1) * .55)); }
 }
 
 /* Architecture: a diagram whose components explain themselves. */
@@ -510,7 +514,8 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 .opt.wrong { animation: dq-shake .36s var(--ease); }
 .feedback.ok, .feedback.bad { animation: dq-in var(--dur) var(--ease) both; }
 .copy, .chip, .pg-scn, .pg-ctr { transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
-.copy:active, .chip:active, .pg-scn:active, .pg-ctr:active, .kbd-btn:active { transform: scale(.96); }
+/* Press feedback lands on pointer-down. */
+:is(.pill, .kbd-btn, .copy, .toggle, .chip, .pg-scn, .pg-ctr, .tile, .stage-card, .sw):active { transform: scale(.97); transition: transform .1s ease-out; }
 
 @media (max-width: 860px) {
   .bento { grid-template-columns: minmax(0, 1fr); }
@@ -666,15 +671,21 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 @media (prefers-color-scheme: dark) { :root { --oncall: #f5f5f7; --on-oncall: #000000; } }
 .top-inner { justify-content: space-between; }
 .switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 99px; background: var(--code-bg); flex: none; }
-.switch::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc(50% - 3px); border-radius: 99px; background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: transform .28s var(--ease, ease), background-color .28s; }
-[data-mode="fix"] .switch::before { transform: translateX(100%); background: var(--oncall); }
+/* The chip is moved by app.js and sits under the labels. data-side is the side it is nearer:
+   that label takes the highlight and lets presses through, so the chip itself can be dragged. */
+.switch { isolation: isolate; }
+.sw-chip { position: absolute; z-index: -1; inset: 3px auto 3px 3px; width: calc(50% - 3px); border-radius: 99px; background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  cursor: grab; touch-action: none; transition: background-color .2s, scale .1s ease-out; }
+.sw-chip:active { cursor: grabbing; scale: .97; }
+.switch[data-side="fix"] .sw-chip { background: var(--oncall); }
+.switch[data-side="learn"] .sw.learn, .switch[data-side="fix"] .sw.fix { pointer-events: none; }
 .sw { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 96px; padding: 6px 16px; border-radius: 99px; font-size: .86rem; font-weight: 600; color: var(--muted); text-decoration: none; transition: color .28s; }
 .sw:hover { text-decoration: none; color: var(--text); }
-.sw.learn[aria-current] { color: var(--accent); }
-.sw.fix[aria-current] { color: var(--on-oncall); }
+.switch[data-side="learn"] .sw.learn { color: var(--accent); }
+.switch[data-side="fix"] .sw.fix { color: var(--on-oncall); }
 .sub-row { box-shadow: 0 -1px 0 var(--hair); max-width: none; }
 .sub-row > .subnav { max-width: 1080px; margin: 0 auto; }
-.subnav { display: flex; justify-content: center; }
+.subnav { position: relative; display: flex; justify-content: center; }
 .subnav .mode { display: flex; align-items: center; gap: 4px; }
 .subnav .mode.fix, [data-mode="fix"] .subnav .mode.learn { display: none; }
 [data-mode="fix"] .subnav .mode.fix { display: flex; }
@@ -682,8 +693,10 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 .subnav a { position: relative; padding: 11px 12px; font-size: .84rem; color: var(--text); opacity: .75; text-decoration: none; white-space: nowrap; }
 .subnav a:hover { opacity: 1; text-decoration: none; }
 .subnav a[aria-current="page"] { opacity: 1; font-weight: 600; }
-.subnav a[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent-fill); }
-[data-mode="fix"] .subnav a[aria-current="page"]::after { background: var(--oncall); }
+/* One underline for the row, 1px wide and scaled to the active tab by app.js. */
+.tab-ind { display: none; position: absolute; left: 0; bottom: 0; width: 1px; height: 2px; background: var(--accent-fill); transform-origin: 0 0; pointer-events: none; }
+[data-mode] .tab-ind { display: block; }
+[data-mode="fix"] .tab-ind { background: var(--oncall); }
 @media (max-width: 720px) {
   .top-inner { flex-wrap: wrap; height: auto; gap: 8px 10px; padding-top: 8px; padding-bottom: 8px; }
   .brand { flex: 1; }
@@ -692,9 +705,16 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
   .subnav { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .sw { min-width: 0; padding: 6px 12px; }
   .subnav a { padding: 11px 8px; font-size: .8rem; }
-  .subnav a[aria-current="page"]::after { left: 8px; right: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .switch::before, .sw { transition: none; } }
+@media (prefers-reduced-transparency: reduce) {
+  .top { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .palette { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .top, .top.scrolled { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: var(--text); }
+  .palette { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--text); }
+  .sw-chip { box-shadow: 0 0 0 1px var(--text); }
+}
 .door.fix .pill { background: var(--on-oncall); color: var(--oncall); border-color: transparent; font-weight: 600; }
 .door.fix .pill:hover { background: color-mix(in srgb, var(--on-oncall) 88%, var(--oncall)); }
 .door.fix input[type="search"] { border-color: transparent; }

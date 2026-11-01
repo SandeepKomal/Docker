@@ -41,6 +41,22 @@ for (const d of Q.doctor) {
 assert.deepStrictEqual(search("error access denied failed").related, [], "common words alone suggest nothing");
 assert.deepStrictEqual(search("").strong, [], "an empty search answers nothing");
 
+// A link that carries an error: #doctor?q=<text>. The page sets the route as the new hash
+// (so the error leaves the address bar), puts the error in the search box and runs it.
+const { fromLink } = window.DQMatch;
+const linked = fromLink("#doctor?q=" + encodeURIComponent("Bind for 0.0.0.0:8080 failed: port is already allocated"));
+assert.strictEqual(linked.route, "doctor", "the route is what comes before the ?");
+assert.strictEqual(top(linked.error)[0], "port-allocated", "the linked error is looked up");
+assert.deepStrictEqual(fromLink("#fix/port-allocated"), { route: "fix/port-allocated", error: null }, "links without a query keep working");
+assert.deepStrictEqual(fromLink("#doctor/x?ref=hub"), { route: "doctor/x", error: null }, "no q, no error");
+assert.doesNotThrow(() => fromLink("#doctor?q=%E0%A4%A"));
+assert.strictEqual(fromLink("#doctor?q=%E0%A4%A").error, "", "a broken encoding gives an empty box");
+const markup = "<img src=x onerror=alert(1)>";
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent(markup)).error, markup, "markup comes back as plain text");
+assert.deepStrictEqual(search(markup).strong, []);
+assert.strictEqual(fromLink("#doctor?q=" + "a".repeat(5000)).error.length, 4000, "at most 4000 characters");
+assert.strictEqual(fromLink("#doctor?q=" + encodeURIComponent("why? a&b")).error, "why? a&b", "? and & inside the error survive");
+
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
