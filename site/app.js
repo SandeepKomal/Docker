@@ -150,13 +150,13 @@
   // A value on screen that springs to each new target from where it is and at the speed it
   // already has, so a change mid-flight bends the motion instead of restarting it.
   function springy(draw, response = 0.4) {
-    const value = { at: 0, speed: 0, to: null };
+    const value = { at: 0, speed: 0, to: null, response };
     let halt = () => {};
     const frame = (at, speed) => { value.at = at; value.speed = speed; draw(); };
     value.go = (to, { velocity = value.speed, damping = 1, rest } = {}) => {
       halt();
       value.to = to;
-      halt = spring({ from: value.at, to, velocity, damping, response, frame, rest });
+      halt = spring({ from: value.at, to, velocity, damping, response: value.response, frame, rest });
     };
     value.set = (at, speed = 0) => { halt(); frame(at, speed); };
     value.jump = (to) => { value.to = to; value.set(to); };
@@ -723,17 +723,21 @@
     if (!paletteItems.length) paletteList.append(h("li.pal-empty", null, "Nothing matches. Try a topic such as volumes or OOM."));
     paletteInput.setAttribute("aria-activedescendant", paletteItems.length ? "pal-" + paletteActive : "");
   }
-  // The palette grows out of the search button and shrinks back into it. One spring, in
-  // percent because springs settle to within half a unit, drives --p from 0 to 1; the CSS
-  // turns it into scale, opacity, blur and the dimmed page.
+  // The palette grows out of the search button and shrinks back into it; on phones it is a
+  // sheet that rises from the bottom edge instead. One spring, in percent because springs
+  // settle to within half a unit, drives --p from 0 to 1; the CSS turns it into scale or
+  // slide, opacity, blur and the dimmed page.
   const paletteButton = $("#palette-open");
-  const reveal = springy(() => palette.style.setProperty("--p", (reveal.at / 100).toFixed(3)), 0.3);
+  const phone = matchMedia("(max-width: 720px)");
+  const reveal = springy(() => palette.style.setProperty("--p", (reveal.at / 100).toFixed(3)));
   function openPalette() {
     if (!palette.open) {
       needAll().catch(() => {});
       paletteInput.value = "";
       paletteActive = 0;
       renderPalette();
+      palette.classList.toggle("sheet", phone.matches);
+      reveal.response = phone.matches ? 0.35 : 0.3;
       reveal.jump(0);
       palette.showModal();
       paletteInput.focus();
@@ -745,7 +749,24 @@
     }
     reveal.go(100);
   }
-  const closePalette = () => reveal.go(0, { rest: () => palette.close() });
+  const closePalette = (velocity) => reveal.go(0, { velocity, rest: () => palette.close() });
+  // The sheet follows its grip down 1:1 and resists being pulled up past open. Let go past
+  // half its height, or flick it down, and it leaves; otherwise it springs back.
+  const sheetY = () => (1 - reveal.at / 100) * palette.offsetHeight;
+  drag($(".palette-grip"), "clientY", {
+    start: () => { reveal.set(reveal.at); return sheetY(); },
+    move: (want) => {
+      const height = palette.offsetHeight;
+      const y = want < 0 ? -resist(-want, height) : want;
+      reveal.set(100 - (y / height) * 100);
+      return y;
+    },
+    release: (velocity) => {
+      const speed = (-velocity / palette.offsetHeight) * 100;
+      if (coast(sheetY(), velocity) > palette.offsetHeight / 2) closePalette(Math.min(speed, 0));
+      else reveal.go(100, { velocity: speed, damping: Math.abs(velocity) > 300 ? 0.8 : 1 });
+    }
+  });
   function choose(i) {
     const action = paletteItems[i];
     if (!action) return;

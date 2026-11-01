@@ -366,6 +366,14 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
   -webkit-backdrop-filter: saturate(calc(1 + .8 * var(--p))) blur(calc(30px * var(--p))); backdrop-filter: saturate(calc(1 + .8 * var(--p))) blur(calc(30px * var(--p)));
   opacity: var(--p); transform: scale(calc(.92 + .08 * var(--p))); transform-origin: var(--ox, 50%) var(--oy, 0); }
 .palette::backdrop { background: rgb(0 0 0 / calc(var(--p, 1) * .28)); }
+.palette-grip { display: none; }
+/* On phones it is a sheet on the bottom edge: --p slides it up, and its grip drags it down. */
+.palette.sheet { width: 100%; max-width: none; max-height: 80vh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 22px 22px 0 0;
+  padding-bottom: max(16px, env(safe-area-inset-bottom)); opacity: 1; transform: translateY(calc((1 - var(--p)) * 100%)); }
+.palette.sheet[open] { display: flex; flex-direction: column; }
+.palette.sheet .palette-grip { display: block; flex: none; padding: 10px 0 4px; cursor: grab; touch-action: none; }
+.palette-grip::before { content: ""; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--line); }
+.palette.sheet #palette-list { flex: 1; min-height: 0; max-height: none; }
 #palette-input { width: 100%; font: inherit; font-size: 1.1rem; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--hair); padding: 18px 20px; outline: none; }
 #palette-list { list-style: none; margin: 0; padding: 8px; max-height: 50vh; overflow-y: auto; }
 #palette-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
