@@ -21,6 +21,9 @@ jobs:
       - name: Site data is complete, and problems.html is current
         run: node tests/check_site_data.js
 
+      - name: The course matches the site data and its links resolve
+        run: node tests/check_course.js
+
       - name: Error search answers real pasted errors, and only those
         run: node tests/check_doctor_search.js
 

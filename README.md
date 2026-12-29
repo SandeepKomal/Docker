@@ -1,4 +1,4 @@
-# DevOps Nimbus Docker
+# Docker
 
 **Docker, zero to on-call.** Practical Docker commands, Dockerfiles and Compose examples, plus a free browser site with a playground of real container incidents, for DevOps and cloud engineers learning containers.
 
@@ -14,10 +14,17 @@
 [![GitHub forks](https://img.shields.io/github/forks/SandeepKomal/Docker?style=social)](https://github.com/SandeepKomal/Docker/network/members)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SandeepKomal/Docker)
 
-**[Open the learning site](https://sandeepkomal.github.io/Docker/)** · [Troubleshoot an error](https://sandeepkomal.github.io/Docker/#doctor) · [Every error on one page](https://sandeepkomal.github.io/Docker/problems.html) · [All DevOps Nimbus tracks](https://sandeepkomal.github.io/devops-nimbus/)
+**[Open the learning site](https://sandeepkomal.github.io/Docker/)** · [Troubleshoot an error](https://sandeepkomal.github.io/Docker/#doctor) · [Every error on one page](https://sandeepkomal.github.io/Docker/problems.html)
+
+## Start here: the course
+
+New to Docker? Follow **[the course](course/README.md)** in order: 17 lessons from the first step to production. Each lesson says what you will learn, gives you a lab to type out yourself, and links the reference files in this repository and the incidents to practise in your browser.
+
+[Every file in this repository](course/library.md) (30) · [Every error explained](course/errors.md) (66) · [Cheat sheet](course/cheat-sheet.md)
 
 ## Contents
 
+- [Start here: the course](#start-here-the-course)
 - [Learn it in your browser](#learn-it-in-your-browser)
 - [What's in this repository](#whats-in-this-repository)
 - [Quick start](#quick-start)
@@ -40,7 +47,7 @@
 
 ## Learn it in your browser
 
-The [DevOps Nimbus Docker site](https://sandeepkomal.github.io/Docker/) (source in [`site/`](./site/)) turns this repository into a hands-on course:
+The [Docker site](https://sandeepkomal.github.io/Docker/) (source in [`site/`](./site/)) turns this repository into a hands-on course:
 
 - **Playground**: a `docker` CLI over a modelled engine with 46 real incidents, from a container that exits at once to OOM kills, Compose start order, registry limits and security hardening. Every scenario has its own link (`#play/<id>`).
 - **Troubleshoot**: paste an error message and get what it means, how to confirm it, the fix and how to prevent it. Every problem has its own link (`#fix/<id>`), and all of them are on one plain page, [problems.html](https://sandeepkomal.github.io/Docker/problems.html).

@@ -222,7 +222,7 @@
     const data = {};
     for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX)) data[k] = localStorage.getItem(k);
     const url = URL.createObjectURL(new Blob([JSON.stringify({ site: PREFIX, saved: today(), data })], { type: "application/json" }));
-    h("a", { href: url, download: `devops-nimbus-${PREFIX.slice(3, -1)}-progress.json` }).click();
+    h("a", { href: url, download: `${PREFIX.slice(3, -1)}-progress.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   // Only this track's keys with valid JSON values are accepted; anything else changes nothing.

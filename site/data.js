@@ -1,4 +1,4 @@
-// Content for the DevOps Nimbus Docker site. Plain data, no logic.
+// Content for the Docker site. Plain data, no logic.
 "use strict";
 
 window.TRACK = {

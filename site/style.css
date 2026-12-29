@@ -1,4 +1,4 @@
-/* DevOps Nimbus Docker site.
+/* Docker site.
    Calm, product-page styling: system font, generous space, one accent. */
 :root {
   --bg: #f5f5f7;
@@ -672,7 +672,7 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 .eng-msg { margin: 0; font-size: .9rem; color: var(--muted); }
 @media (max-width: 860px) { .engage { grid-template-columns: 1fr; } .eng-panels, .eng-stats { grid-template-columns: 1fr 1fr; } .eng-panels { grid-template-columns: 1fr; } .eng-up:nth-child(-n+60), .eng-90 { display: none; } .eng-30 { display: inline; } .eng-uptime { height: 64px; gap: 3px; } .eng-stats div:last-child { grid-column: 1 / -1; } }
 
-/* DevOps Nimbus brand: the loop mark in the header and footer, a command chip in the eyebrow. */
+/* Brand: the loop mark in the header and footer, a command chip in the eyebrow. */
 .brand img.mark { width: 37px; }
 .foot-brand .brand img.mark { width: 47px; }
 .brand-track { color: var(--accent); font-weight: 600; padding-left: 8px; border-left: 1px solid var(--line); }
@@ -736,17 +736,12 @@ kbd { font: 500 .72rem/1 "SF Mono", ui-monospace, Menlo, Consolas, monospace; le
 .door.fix .pill:hover { background: color-mix(in srgb, var(--on-oncall) 88%, var(--oncall)); }
 .door.fix input[type="search"] { border-color: transparent; }
 
-/* Header brand: a round back button and "DevOps Nimbus" go to all tracks; the track name goes to this track's start. */
+/* Header brand: the loop mark and the track name, both back to the start. */
 .brand > a { display: flex; align-items: center; gap: 8px; text-decoration: none; }
 .brand-hub { color: inherit; }
-.brand-back { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--code-bg); color: var(--text); transition: background .2s, transform .2s; }
-.brand-back svg { display: block; margin-left: -1px; }
-.brand-hub:hover .brand-back { background: var(--line); transform: translateX(-2px); }
 .brand > a:hover { text-decoration: none; }
-.brand-hub:hover > span:not(.brand-back) { opacity: .75; }
 .brand-hub:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-@media (prefers-reduced-motion: reduce) { .brand-back { transition: none; } }
 
 /* The playground loads just after the first screen: keep its room so nothing below it moves. */
 .pg-scenarios:empty { min-height: 775px; }
@@ -777,8 +772,6 @@ main:has(.pg-scenarios:empty) #pg-out:empty { background-image: repeating-linear
   .pg-scenarios:empty, .pg-map:empty, .pg-try:empty, main:has(.pg-scenarios:empty) #pg-out:empty, #arch:empty, #quiz-list:empty, #pg-goal:empty { animation: none; }
   #stage:not(:empty), #stats:not(:empty), #engage:not(:empty), #levels:not(:empty) { animation: none; }
 }
-/* Narrow phones: the logo stands for DevOps Nimbus so the header keeps one row. */
-@media (max-width: 440px) { .brand-hub > span:not([class]) { display: none; } }
 
 /* The eyebrow's command chip stands for the track; the $ takes the track colour. */
 .eyebrow-cmd { font: 500 .8rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #1d1d1f; color: #f5f5f7;
