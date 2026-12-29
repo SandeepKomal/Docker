@@ -1,6 +1,6 @@
 # Privacy policy
 
-DevOps Nimbus Docker is a free learning project. This policy explains what personal data it
+This Docker course is a free learning project. This policy explains what personal data it
 handles, written with India's Digital Personal Data Protection Act, 2023 (DPDP Act) in mind.
 It is not legal advice.
 
