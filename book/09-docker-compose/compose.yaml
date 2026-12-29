@@ -1,0 +1,15 @@
+# Two services: the app from chapter 4 and an nginx in front of it.
+services:
+  app:
+    build: ../04-your-first-dockerfile
+    environment:
+      APP_NAME: compose
+
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"            # host port 8080 -> container port 80
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app

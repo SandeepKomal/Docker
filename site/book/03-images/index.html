@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>03 · Images, tags and layers · Docker, from zero to production</title>
+  <link rel="stylesheet" href="../book.css">
+  <script src="../book.js" defer></script>
+</head>
+<body>
+  <div class="reading" aria-hidden="true"><span></span></div>
+  <header class="top"><a class="home" href="../index.html"><span class="logo" aria-hidden="true"></span>Docker, from zero to production</a>
+    <span class="top-actions"><button class="theme" type="button" aria-label="Switch light or dark">◐</button></span></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><input class="toc-filter" type="search" placeholder="Filter chapters" aria-label="Filter chapters"><div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p><ol><li><a href="../index.html">Docker, from zero to production</a></li><li><a href="../01-what-is-docker/index.html" data-chapter="01-what-is-docker/README.md">01 · What Docker is, and why it exists</a></li><li><a href="../02-first-container/index.html" data-chapter="02-first-container/README.md">02 · Your first container</a></li><li aria-current="page"><a href="index.html" data-chapter="03-images/README.md">03 · Images, tags and layers</a></li><li><a href="../04-your-first-dockerfile/index.html" data-chapter="04-your-first-dockerfile/README.md">04 · Your first Dockerfile</a></li><li><a href="../05-build-cache-and-small-images/index.html" data-chapter="05-build-cache-and-small-images/README.md">05 · Build cache and small images</a></li><li><a href="../06-data/index.html" data-chapter="06-data/README.md">06 · Data: volumes and bind mounts</a></li><li><a href="../07-networking/index.html" data-chapter="07-networking/README.md">07 · Networking</a></li><li><a href="../08-configuration-and-secrets/index.html" data-chapter="08-configuration-and-secrets/README.md">08 · Configuration and secrets</a></li><li><a href="../09-docker-compose/index.html" data-chapter="09-docker-compose/README.md">09 · Docker Compose</a></li><li><a href="../10-a-full-app/index.html" data-chapter="10-a-full-app/README.md">10 · A full app with Compose</a></li><li><a href="../11-production/index.html" data-chapter="11-production/README.md">11 · Running in production</a></li><li><a href="../12-security/index.html" data-chapter="12-security/README.md">12 · Security</a></li><li><a href="../13-publishing/index.html" data-chapter="13-publishing/README.md">13 · Publishing images</a></li><li><a href="../14-ci/index.html" data-chapter="14-ci/README.md">14 · Docker in CI</a></li><li><a href="../15-troubleshooting/index.html" data-chapter="15-troubleshooting/README.md">15 · Troubleshooting</a></li><li><a href="../16-docker-captain/index.html" data-chapter="16-docker-captain/README.md">16 · The road to Docker Captain</a></li><li><a href="../reference/commands.html">Reference · Docker commands</a></li><li><a href="../reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="../reference/compose.html">Reference · Compose file keys</a></li><li><a href="../reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="03-images-tags-and-layers">03 · Images, tags and layers</h1>
+<blockquote><p>By the end of this chapter you can name an image precisely, see what it is made of, and keep your disk tidy.</p></blockquote>
+<h2 id="the-full-name-of-an-image">The full name of an image</h2>
+<pre class="code lang-text"><code> ghcr.io/sandeepkomal/visits-api:1.4.2
+ └──┬──┘ └─────┬─────┘ └───┬────┘ └─┬─┘
+ registry   namespace     name      tag</code></pre>
+<ul><li>With no registry, Docker means Docker Hub (<code>docker.io</code>). With no namespace on Docker Hub, it means <code>library/</code>, the official images: <code>nginx</code> is <code>docker.io/library/nginx</code>.</li><li>With no tag, Docker means <code>latest</code>. That is only a name, not &quot;the newest&quot;.</li><li>A <strong>tag can move</strong>: whoever owns it can point <code>1.4</code> at a new build tomorrow. A <strong>digest</strong> cannot:</li></ul>
+<pre class="code lang-bash"><code>docker pull nginx:1.27-alpine
+docker images --digests nginx            # shows sha256:... for the image you have
+docker pull nginx@sha256:&lt;digest&gt;        # exactly that build, forever</code></pre>
+<p>Use tags while you learn and in development. Use digests, or tags you control, when you need a build to be reproducible.</p>
+<h2 id="layers">Layers</h2>
+<p>An image is a stack of read-only <strong>layers</strong>, one for each instruction in its Dockerfile that changes files. When a container runs, Docker adds one thin <strong>writable layer</strong> on top.</p>
+<pre class="code lang-text"><code>  ┌──────────────────────────┐  writable layer: the container's changes (lost when it is removed)
+  ├──────────────────────────┤
+  │ COPY app.py .            │  read-only
+  │ RUN pip install ...      │  read-only
+  │ FROM python:3.13-slim    │  read-only, shared with every image built on it
+  └──────────────────────────┘</code></pre>
+<p>Layers are shared: ten images built on <code>python:3.13-slim</code> store its layers once, and pulling only downloads the layers you do not have yet.</p>
+<pre class="code lang-bash"><code>docker image history nginx:1.27-alpine   # the layers, newest first, with their sizes
+docker image inspect nginx:1.27-alpine   # everything: command, ports, environment, layers</code></pre>
+<h2 id="keep-the-disk-tidy">Keep the disk tidy</h2>
+<pre class="code lang-bash"><code>docker images                 # what you have
+docker image rm nginx:1.27-alpine
+docker image prune            # remove dangling images (untagged leftovers of rebuilds)
+docker system prune           # stopped containers, unused networks, dangling images
+docker system prune -a        # also every image no container uses (you will pull again)</code></pre>
+<h2 id="check-yourself">Check yourself</h2>
+<details><summary>1. What does <code>docker pull redis</code> pull, exactly?</summary><p><code>docker.io/library/redis:latest</code>: the official Redis image on Docker Hub, with whatever the <code>latest</code> tag points to today.</p></details>
+<details><summary>2. Why does pulling a second Python-based image take seconds?</summary><p>It shares the base layers already on your machine; only the layers you do not have are downloaded.</p></details>
+<p><strong>Next:</strong> <a href="../04-your-first-dockerfile/index.html">04 · Your first Dockerfile</a></p>
+      <p class="done-row"><button class="mark-done" type="button" data-page="03-images/README.md" aria-pressed="false">Mark as done</button><span>Saved in this browser only.</span></p>
+      <nav class="pager" aria-label="Pages"><a class="pager-prev" href="../02-first-container/index.html"><span>← Previous</span>02 · Your first container</a><a class="pager-next" href="../04-your-first-dockerfile/index.html"><span>Next →</span>04 · Your first Dockerfile</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>

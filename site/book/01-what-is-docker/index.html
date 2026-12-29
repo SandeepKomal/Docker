@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>01 · What Docker is, and why it exists · Docker, from zero to production</title>
+  <link rel="stylesheet" href="../book.css">
+  <script src="../book.js" defer></script>
+</head>
+<body>
+  <div class="reading" aria-hidden="true"><span></span></div>
+  <header class="top"><a class="home" href="../index.html"><span class="logo" aria-hidden="true"></span>Docker, from zero to production</a>
+    <span class="top-actions"><button class="theme" type="button" aria-label="Switch light or dark">◐</button></span></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><input class="toc-filter" type="search" placeholder="Filter chapters" aria-label="Filter chapters"><div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p><ol><li><a href="../index.html">Docker, from zero to production</a></li><li aria-current="page"><a href="index.html" data-chapter="01-what-is-docker/README.md">01 · What Docker is, and why it exists</a></li><li><a href="../02-first-container/index.html" data-chapter="02-first-container/README.md">02 · Your first container</a></li><li><a href="../03-images/index.html" data-chapter="03-images/README.md">03 · Images, tags and layers</a></li><li><a href="../04-your-first-dockerfile/index.html" data-chapter="04-your-first-dockerfile/README.md">04 · Your first Dockerfile</a></li><li><a href="../05-build-cache-and-small-images/index.html" data-chapter="05-build-cache-and-small-images/README.md">05 · Build cache and small images</a></li><li><a href="../06-data/index.html" data-chapter="06-data/README.md">06 · Data: volumes and bind mounts</a></li><li><a href="../07-networking/index.html" data-chapter="07-networking/README.md">07 · Networking</a></li><li><a href="../08-configuration-and-secrets/index.html" data-chapter="08-configuration-and-secrets/README.md">08 · Configuration and secrets</a></li><li><a href="../09-docker-compose/index.html" data-chapter="09-docker-compose/README.md">09 · Docker Compose</a></li><li><a href="../10-a-full-app/index.html" data-chapter="10-a-full-app/README.md">10 · A full app with Compose</a></li><li><a href="../11-production/index.html" data-chapter="11-production/README.md">11 · Running in production</a></li><li><a href="../12-security/index.html" data-chapter="12-security/README.md">12 · Security</a></li><li><a href="../13-publishing/index.html" data-chapter="13-publishing/README.md">13 · Publishing images</a></li><li><a href="../14-ci/index.html" data-chapter="14-ci/README.md">14 · Docker in CI</a></li><li><a href="../15-troubleshooting/index.html" data-chapter="15-troubleshooting/README.md">15 · Troubleshooting</a></li><li><a href="../16-docker-captain/index.html" data-chapter="16-docker-captain/README.md">16 · The road to Docker Captain</a></li><li><a href="../reference/commands.html">Reference · Docker commands</a></li><li><a href="../reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="../reference/compose.html">Reference · Compose file keys</a></li><li><a href="../reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="01-what-docker-is-and-why-it-exists">01 · What Docker is, and why it exists</h1>
+<blockquote><p>By the end of this chapter you can explain, in plain words, what an image, a container and a registry are, and what happens when you type <code>docker run</code>.</p></blockquote>
+<h2 id="the-problem-docker-solves">The problem Docker solves</h2>
+<p>An application never runs alone. It needs a language runtime of a certain version, system libraries, configuration files and environment variables. On your laptop all of that happens to be in place; on the server, or on a colleague's machine, something is always slightly different. That is the origin of &quot;it works on my machine&quot;.</p>
+<p>Docker packs the application <strong>together with everything it needs</strong> into one artefact, an <strong>image</strong>, and runs it the same way everywhere.</p>
+<h2 id="three-words-to-know">Three words to know</h2>
+<div class="table"><table><thead><tr><th>Word</th><th>What it is</th><th>An everyday comparison</th></tr></thead><tbody><tr><td><strong>Image</strong></td><td>A read-only package: a file system (the app, its runtime, its libraries) plus settings such as the command to start.</td><td>A recipe with all the ingredients sealed in the box.</td></tr><tr><td><strong>Container</strong></td><td>A running instance of an image: a normal process on the host, fenced off so it sees only its own files, network and processes.</td><td>The meal cooked from that box. You can cook many from one box.</td></tr><tr><td><strong>Registry</strong></td><td>A server that stores images so they can be shared: Docker Hub, GitHub Container Registry, Amazon ECR.</td><td>The shop the boxes are sold from.</td></tr></tbody></table></div>
+<h2 id="containers-are-not-small-virtual-machines">Containers are not small virtual machines</h2>
+<pre class="code lang-text"><code> Virtual machines                         Containers
+ ┌──────┐ ┌──────┐ ┌──────┐               ┌──────┐ ┌──────┐ ┌──────┐
+ │ App  │ │ App  │ │ App  │               │ App  │ │ App  │ │ App  │
+ │ Libs │ │ Libs │ │ Libs │               │ Libs │ │ Libs │ │ Libs │
+ │ OS   │ │ OS   │ │ OS   │               └──────┘ └──────┘ └──────┘
+ └──────┘ └──────┘ └──────┘               ┌──────────────────────────┐
+ ┌──────────────────────────┐             │  Docker Engine           │
+ │  Hypervisor              │             ├──────────────────────────┤
+ ├──────────────────────────┤             │  Host OS (one kernel)    │
+ │  Host                    │             └──────────────────────────┘
+ └──────────────────────────┘</code></pre>
+<p>A virtual machine boots a whole operating system with its own kernel. A container shares the host's Linux kernel and is just an isolated process, which is why it starts in milliseconds and uses megabytes rather than gigabytes. The fencing comes from two Linux kernel features:</p>
+<ul><li><strong>Namespaces</strong> decide what a process can *see*: its own process list, network interfaces, mount points and host name.</li><li><strong>Control groups (cgroups)</strong> decide how much it can *use*: CPU, memory, number of processes.</li></ul>
+<p>On macOS and Windows, Docker Desktop runs a small Linux virtual machine for you, because containers need a Linux kernel (Windows containers are a separate case).</p>
+<h2 id="what-happens-when-you-type-docker-run-nginx">What happens when you type <code>docker run nginx</code></h2>
+<pre class="code lang-text"><code> you ──► docker (CLI) ──► dockerd (the Docker daemon) ──► containerd ──► runc ──► your container
+                               │
+                               └─► pulls nginx:latest from Docker Hub if it is not already local</code></pre>
+<ol><li>The <code>docker</code> command is only a client. It sends your request to the <strong>Docker daemon</strong>, <code>dockerd</code>.</li><li>The daemon looks for the image locally. If it is missing, it <strong>pulls</strong> it from the registry, layer by layer.</li><li>It hands the container to <strong>containerd</strong>, which manages its life cycle, and <strong>runc</strong>, which asks the kernel to create the namespaces and cgroups and starts the process.</li><li>The container runs until its main process exits.</li></ol>
+<p>These pieces follow open standards from the <a href="https://opencontainers.org/">Open Container Initiative</a>, which is why an image built with Docker also runs on Kubernetes, Podman or a cloud service.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<details><summary>1. Is a container a virtual machine?</summary><p>No. It is a normal process on the host, isolated by namespaces and limited by cgroups. It shares the host's kernel.</p></details>
+<details><summary>2. What is the difference between an image and a container?</summary><p>An image is the read-only package; a container is a running (or stopped) instance of it. One image can run as many containers.</p></details>
+<details><summary>3. Which program actually talks to the kernel to create the container?</summary><p><code>runc</code>, started by containerd on behalf of the Docker daemon. The <code>docker</code> command only sends the request.</p></details>
+<p><strong>Next:</strong> <a href="../02-first-container/index.html">02 · Your first container</a></p>
+      <p class="done-row"><button class="mark-done" type="button" data-page="01-what-is-docker/README.md" aria-pressed="false">Mark as done</button><span>Saved in this browser only.</span></p>
+      <nav class="pager" aria-label="Pages"><a class="pager-prev" href="../index.html"><span>← Previous</span>Docker, from zero to production</a><a class="pager-next" href="../02-first-container/index.html"><span>Next →</span>02 · Your first container</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>

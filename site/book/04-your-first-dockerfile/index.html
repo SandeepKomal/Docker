@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>04 · Your first Dockerfile · Docker, from zero to production</title>
+  <link rel="stylesheet" href="../book.css">
+  <script src="../book.js" defer></script>
+</head>
+<body>
+  <div class="reading" aria-hidden="true"><span></span></div>
+  <header class="top"><a class="home" href="../index.html"><span class="logo" aria-hidden="true"></span>Docker, from zero to production</a>
+    <span class="top-actions"><button class="theme" type="button" aria-label="Switch light or dark">◐</button></span></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><input class="toc-filter" type="search" placeholder="Filter chapters" aria-label="Filter chapters"><div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p><ol><li><a href="../index.html">Docker, from zero to production</a></li><li><a href="../01-what-is-docker/index.html" data-chapter="01-what-is-docker/README.md">01 · What Docker is, and why it exists</a></li><li><a href="../02-first-container/index.html" data-chapter="02-first-container/README.md">02 · Your first container</a></li><li><a href="../03-images/index.html" data-chapter="03-images/README.md">03 · Images, tags and layers</a></li><li aria-current="page"><a href="index.html" data-chapter="04-your-first-dockerfile/README.md">04 · Your first Dockerfile</a></li><li><a href="../05-build-cache-and-small-images/index.html" data-chapter="05-build-cache-and-small-images/README.md">05 · Build cache and small images</a></li><li><a href="../06-data/index.html" data-chapter="06-data/README.md">06 · Data: volumes and bind mounts</a></li><li><a href="../07-networking/index.html" data-chapter="07-networking/README.md">07 · Networking</a></li><li><a href="../08-configuration-and-secrets/index.html" data-chapter="08-configuration-and-secrets/README.md">08 · Configuration and secrets</a></li><li><a href="../09-docker-compose/index.html" data-chapter="09-docker-compose/README.md">09 · Docker Compose</a></li><li><a href="../10-a-full-app/index.html" data-chapter="10-a-full-app/README.md">10 · A full app with Compose</a></li><li><a href="../11-production/index.html" data-chapter="11-production/README.md">11 · Running in production</a></li><li><a href="../12-security/index.html" data-chapter="12-security/README.md">12 · Security</a></li><li><a href="../13-publishing/index.html" data-chapter="13-publishing/README.md">13 · Publishing images</a></li><li><a href="../14-ci/index.html" data-chapter="14-ci/README.md">14 · Docker in CI</a></li><li><a href="../15-troubleshooting/index.html" data-chapter="15-troubleshooting/README.md">15 · Troubleshooting</a></li><li><a href="../16-docker-captain/index.html" data-chapter="16-docker-captain/README.md">16 · The road to Docker Captain</a></li><li><a href="../reference/commands.html">Reference · Docker commands</a></li><li><a href="../reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="../reference/compose.html">Reference · Compose file keys</a></li><li><a href="../reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="04-your-first-dockerfile">04 · Your first Dockerfile</h1>
+<blockquote><p>By the end of this chapter you can write a Dockerfile, build an image from it and run your own app in a container.</p></blockquote>
+<h2 id="the-files-in-this-folder">The files in this folder</h2>
+<div class="table"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/04-your-first-dockerfile/app.py"><code>app.py</code></a></td><td>A small web server using only Python's standard library.</td></tr><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/04-your-first-dockerfile/Dockerfile"><code>Dockerfile</code></a></td><td>The recipe for the image, with a comment on every line.</td></tr></tbody></table></div>
+<h2 id="build-it-and-run-it">Build it and run it</h2>
+<pre class="code lang-bash"><code>cd book/04-your-first-dockerfile
+docker build -t first-image .          # &quot;.&quot; is the build context: the files Docker may copy
+docker run --rm -p 8000:8000 first-image
+curl http://localhost:8000             # Hello from my first image!
+docker run --rm -p 8000:8000 -e APP_NAME=Docker first-image   # override the default</code></pre>
+<h2 id="the-instructions-one-by-one">The instructions, one by one</h2>
+<div class="table"><table><thead><tr><th>Instruction</th><th>What it does</th><th>In our file</th></tr></thead><tbody><tr><td><code>FROM</code></td><td>The base image to start from. Always first.</td><td><code>python:3.13-slim</code></td></tr><tr><td><code>WORKDIR</code></td><td>The directory later instructions, and the container, run in. Created if missing.</td><td><code>/app</code></td></tr><tr><td><code>COPY</code></td><td>Copy files from the build context into the image.</td><td><code>app.py</code></td></tr><tr><td><code>RUN</code></td><td>Run a command <strong>while building</strong>; its result becomes a layer.</td><td>(chapter 5)</td></tr><tr><td><code>ENV</code></td><td>An environment variable, available at build time and run time.</td><td><code>APP_NAME</code></td></tr><tr><td><code>EXPOSE</code></td><td>Documents which port the app listens on. It does <strong>not</strong> publish it; <code>-p</code> does.</td><td><code>8000</code></td></tr><tr><td><code>CMD</code></td><td>The default command <strong>when the container starts</strong>.</td><td><code>python app.py</code></td></tr><tr><td><code>ENTRYPOINT</code></td><td>A fixed command; <code>CMD</code> then supplies its default arguments.</td><td>(chapter 5)</td></tr><tr><td><code>USER</code></td><td>The user to run as from here on.</td><td>(chapter 12)</td></tr><tr><td><code>ARG</code></td><td>A variable that exists only while building (<code>--build-arg</code>).</td><td></td></tr></tbody></table></div>
+<p><strong><code>RUN</code> versus <code>CMD</code>:</strong> <code>RUN</code> happens once, at build time, and changes the image. <code>CMD</code> happens every time a container starts.</p>
+<p><strong>Exec form versus shell form:</strong> write <code>CMD [&quot;python&quot;, &quot;app.py&quot;]</code>, not <code>CMD python app.py</code>. The JSON (exec) form runs Python directly as PID 1, so it receives <code>docker stop</code>'s SIGTERM and can shut down cleanly. The shell form wraps it in <code>/bin/sh -c</code>, which does not pass signals on, so your app is killed after ten seconds instead.</p>
+<h2 id="try-this">Try this</h2>
+<ol><li>Change the greeting in <code>app.py</code>, rebuild, and run it again. Notice the build reuses the <code>FROM</code> and <code>WORKDIR</code> layers (<code>CACHED</code>).</li><li>Run <code>docker image history first-image</code>. Find the layer <code>COPY app.py .</code> created.</li><li>Remove <code>EXPOSE 8000</code>, rebuild and run with <code>-p 8000:8000</code>. It still works: <code>EXPOSE</code> is documentation.</li></ol>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong><code>COPY</code> fails with &quot;not found&quot;.</strong> Paths are relative to the build context (the <code>.</code>), not to the Dockerfile's location on your disk, and files outside the context can never be copied.</li><li><strong>The app listens on <code>127.0.0.1</code>.</strong> Inside a container that means &quot;this container only&quot;, so <code>-p</code> cannot reach it. Listen on <code>0.0.0.0</code>, as <code>app.py</code> does.</li></ul>
+<p><strong>Next:</strong> <a href="../05-build-cache-and-small-images/index.html">05 · Build cache and small images</a></p>
+      <p class="done-row"><button class="mark-done" type="button" data-page="04-your-first-dockerfile/README.md" aria-pressed="false">Mark as done</button><span>Saved in this browser only.</span></p>
+      <nav class="pager" aria-label="Pages"><a class="pager-prev" href="../03-images/index.html"><span>← Previous</span>03 · Images, tags and layers</a><a class="pager-next" href="../05-build-cache-and-small-images/index.html"><span>Next →</span>05 · Build cache and small images</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>05 · Build cache and small images · Docker, from zero to production</title>
+  <link rel="stylesheet" href="../book.css">
+  <script src="../book.js" defer></script>
+</head>
+<body>
+  <div class="reading" aria-hidden="true"><span></span></div>
+  <header class="top"><a class="home" href="../index.html"><span class="logo" aria-hidden="true"></span>Docker, from zero to production</a>
+    <span class="top-actions"><button class="theme" type="button" aria-label="Switch light or dark">◐</button></span></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><input class="toc-filter" type="search" placeholder="Filter chapters" aria-label="Filter chapters"><div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p><ol><li><a href="../index.html">Docker, from zero to production</a></li><li><a href="../01-what-is-docker/index.html" data-chapter="01-what-is-docker/README.md">01 · What Docker is, and why it exists</a></li><li><a href="../02-first-container/index.html" data-chapter="02-first-container/README.md">02 · Your first container</a></li><li><a href="../03-images/index.html" data-chapter="03-images/README.md">03 · Images, tags and layers</a></li><li><a href="../04-your-first-dockerfile/index.html" data-chapter="04-your-first-dockerfile/README.md">04 · Your first Dockerfile</a></li><li aria-current="page"><a href="index.html" data-chapter="05-build-cache-and-small-images/README.md">05 · Build cache and small images</a></li><li><a href="../06-data/index.html" data-chapter="06-data/README.md">06 · Data: volumes and bind mounts</a></li><li><a href="../07-networking/index.html" data-chapter="07-networking/README.md">07 · Networking</a></li><li><a href="../08-configuration-and-secrets/index.html" data-chapter="08-configuration-and-secrets/README.md">08 · Configuration and secrets</a></li><li><a href="../09-docker-compose/index.html" data-chapter="09-docker-compose/README.md">09 · Docker Compose</a></li><li><a href="../10-a-full-app/index.html" data-chapter="10-a-full-app/README.md">10 · A full app with Compose</a></li><li><a href="../11-production/index.html" data-chapter="11-production/README.md">11 · Running in production</a></li><li><a href="../12-security/index.html" data-chapter="12-security/README.md">12 · Security</a></li><li><a href="../13-publishing/index.html" data-chapter="13-publishing/README.md">13 · Publishing images</a></li><li><a href="../14-ci/index.html" data-chapter="14-ci/README.md">14 · Docker in CI</a></li><li><a href="../15-troubleshooting/index.html" data-chapter="15-troubleshooting/README.md">15 · Troubleshooting</a></li><li><a href="../16-docker-captain/index.html" data-chapter="16-docker-captain/README.md">16 · The road to Docker Captain</a></li><li><a href="../reference/commands.html">Reference · Docker commands</a></li><li><a href="../reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="../reference/compose.html">Reference · Compose file keys</a></li><li><a href="../reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="05-build-cache-and-small-images">05 · Build cache and small images</h1>
+<blockquote><p>By the end of this chapter your builds take seconds instead of minutes, and your images are megabytes instead of hundreds of megabytes.</p></blockquote>
+<h2 id="the-files-in-this-folder">The files in this folder</h2>
+<div class="table"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/05-build-cache-and-small-images/main.go"><code>main.go</code></a>, <a href="https://github.com/SandeepKomal/Docker/blob/main/book/05-build-cache-and-small-images/go.mod"><code>go.mod</code></a></td><td>A web server in Go.</td></tr><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/05-build-cache-and-small-images/Dockerfile"><code>Dockerfile</code></a></td><td>A <strong>multi-stage</strong> build: compile in a big image, ship in a tiny one.</td></tr><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/05-build-cache-and-small-images/.dockerignore"><code>.dockerignore</code></a></td><td>Files that never go into the build context.</td></tr></tbody></table></div>
+<pre class="code lang-bash"><code>cd book/05-build-cache-and-small-images
+docker build -t small .
+docker images small                      # about 13 MB
+docker run --rm -p 8080:8080 small</code></pre>
+<p>The Go toolchain image is about 300 MB. The image you ship is about <strong>13 MB</strong>, because the second stage contains nothing but the compiled binary.</p>
+<h2 id="how-the-build-cache-works">How the build cache works</h2>
+<p>Docker caches each layer. When it rebuilds, it reuses a layer as long as the instruction and its inputs are unchanged, and <strong>rebuilds every layer after the first change</strong>. So order matters:</p>
+<pre class="code lang-dockerfile"><code># Slow: any change to the code reinstalls every dependency
+COPY . .
+RUN pip install -r requirements.txt
+
+# Fast: dependencies are reinstalled only when requirements.txt changes
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .</code></pre>
+<p>Rule of thumb: <strong>what changes least goes first.</strong> Base image, system packages, dependencies, then your code.</p>
+<h2 id="dockerignore"><code>.dockerignore</code></h2>
+<p><code>docker build .</code> sends the whole directory to the builder as the build context. A <code>.dockerignore</code> keeps out what the image does not need: <code>.git</code>, local virtual environments, <code>node_modules</code>, test data, and above all <strong><code>.env</code> files and keys</strong>, which would otherwise end up in an image layer for anyone who pulls it.</p>
+<h2 id="multi-stage-builds">Multi-stage builds</h2>
+<pre class="code lang-dockerfile"><code>FROM golang:1.23-alpine AS build     # stage 1: has compilers, thrown away
+...
+RUN go build -o /server .
+
+FROM gcr.io/distroless/static-debian12:nonroot   # stage 2: what ships
+COPY --from=build /server /server</code></pre>
+<p>Only the last stage becomes the image. <code>COPY --from=build</code> takes just the files you choose from an earlier stage. The same pattern works for every language: build a Java JAR with Maven and ship it on a JRE image; build a React app with Node and ship the static files on nginx.</p>
+<h2 id="choosing-a-base-image">Choosing a base image</h2>
+<div class="table"><table><thead><tr><th>Base</th><th>Size</th><th>Use it when</th></tr></thead><tbody><tr><td><code>debian</code>, <code>ubuntu</code>, <code>python:3.13</code></td><td>100 MB+</td><td>You need many system tools while learning.</td></tr><tr><td><code>python:3.13-slim</code>, <code>node:22-slim</code></td><td>50–150 MB</td><td>A good default for interpreted languages.</td></tr><tr><td><code>alpine</code> variants</td><td>5–50 MB</td><td>Small, but uses musl instead of glibc: some compiled packages behave differently.</td></tr><tr><td><code>distroless</code></td><td>2–20 MB</td><td>Only your app and its runtime: no shell, no package manager, less to attack.</td></tr><tr><td><code>scratch</code></td><td>0 MB</td><td>A fully static binary and nothing else.</td></tr></tbody></table></div>
+<h2 id="try-this">Try this</h2>
+<ol><li>Change the message in <code>main.go</code> and rebuild. Watch <code>go mod download</code> stay <code>CACHED</code>.</li><li>Build only the first stage: <code>docker build --target build -t small-build .</code>, then compare <code>docker images</code>.</li><li>Try <code>docker run --rm -it small sh</code>. It fails: distroless has no shell. That is the point.</li></ol>
+<p><strong>Next:</strong> <a href="../06-data/index.html">06 · Data: volumes and bind mounts</a></p>
+      <p class="done-row"><button class="mark-done" type="button" data-page="05-build-cache-and-small-images/README.md" aria-pressed="false">Mark as done</button><span>Saved in this browser only.</span></p>
+      <nav class="pager" aria-label="Pages"><a class="pager-prev" href="../04-your-first-dockerfile/index.html"><span>← Previous</span>04 · Your first Dockerfile</a><a class="pager-next" href="../06-data/index.html"><span>Next →</span>06 · Data: volumes and bind mounts</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>
