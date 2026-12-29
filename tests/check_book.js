@@ -31,7 +31,7 @@ for (const [f, html] of Object.entries(files)) {
     if (/^https?:/.test(href)) continue;
     if (!files[path.posix.join(path.posix.dirname(f), href)]) problems.push(`${f}: broken link ${href}`);
   }
-  if (/\sstyle="|<script/i.test(html)) problems.push(`${f}: inline style or script (the CSP forbids them)`);
+  if (/\sstyle="|<script(?![^>]*\ssrc=)/i.test(html)) problems.push(`${f}: inline style or script (the CSP forbids them)`);
 }
 
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }

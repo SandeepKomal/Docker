@@ -104,28 +104,56 @@ function blocks(md, from) {
   return out.join("\n");
 }
 
+// The contents page: a hero with the artwork, then each part's chapters as cards.
+function contents(text, md) {
+  const [intro, ...rest] = text.split(/\n(?=## )/);
+  const lines = intro.split("\n").filter((l) => l.trim());
+  const art = fs.readFileSync(path.join(__dirname, "book-art.svg"), "utf8");
+  const hero = `<section class="hero"><div class="hero-text"><p class="eyebrow">A free book, every example tested</p><h1>${inline(lines[0].replace(/^# /, ""), md)}</h1><p class="lede">${inline(lines[1], md)}</p>
+  <p class="cta"><a class="button" href="${pageOf(chapters[0])}">Start reading</a><a class="button ghost" href="${pageOf(reference[0])}">Reference</a></p>
+  <div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p></div><div class="hero-art">${art}</div></section>`;
+  const how = blocks(lines.slice(2).join("\n\n"), md);
+  const parts = rest.filter((sec) => /^## Part/.test(sec)).map((sec) => {
+    const [head, ...body] = sec.split("\n");
+    const cards = body.filter((l) => /^\| \[/.test(l)).map((row) => {
+      const [, title, target, can] = /^\| \[([^\]]+)\]\(([^)]+)\) \| (.+) \|$/.exec(row);
+      const [num, name] = title.split(" · ");
+      return `<a class="card" data-chapter="${target}" href="${pageOf(target)}"><span class="num">${esc(num)}</span><span class="name">${inline(name, md)}</span><span class="can">${inline(can, md)}</span><span class="tick" aria-hidden="true">✓</span></a>`;
+    }).join("");
+    return `<h2 id="${slug(head.slice(3))}">${inline(head.slice(3), md)}</h2><div class="cards">${cards}</div>`;
+  }).join("\n");
+  const tail = rest.filter((sec) => !/^## Part/.test(sec)).map((sec) => blocks(sec, md)).join("\n");
+  return `${hero}\n${how}\n${parts}\n${tail}`;
+}
+
 function render(md) {
   const text = fs.readFileSync(path.join(BOOK, md), "utf8");
   const at = pages.indexOf(md), here = pageOf(md);
   const rel = (p) => path.posix.relative(path.posix.dirname(here), pageOf(p)) || "index.html";
-  const nav = (p, label) => (p ? `<a class="pager-${label}" href="${rel(p)}"><span>${label === "prev" ? "Previous" : "Next"}</span>${esc(titleOf(p))}</a>` : "<span></span>");
-  const toc = pages.map((p) => `<li${p === md ? ' aria-current="page"' : ""}><a href="${rel(p)}">${esc(titleOf(p))}</a></li>`).join("");
-  const css = path.posix.relative(path.posix.dirname(here), "book.css");
+  const asset = (f) => path.posix.relative(path.posix.dirname(here), f);
+  const nav = (p, label) => (p ? `<a class="pager-${label}" href="${rel(p)}"><span>${label === "prev" ? "← Previous" : "Next →"}</span>${esc(titleOf(p))}</a>` : "<span></span>");
+  const toc = pages.map((p) => `<li${p === md ? ' aria-current="page"' : ""}><a href="${rel(p)}"${chapters.includes(p) ? ` data-chapter="${p}"` : ""}>${esc(titleOf(p))}</a></li>`).join("");
+  const isChapter = chapters.includes(md);
+  const body = md === "README.md" ? contents(text, md) : blocks(text, md);
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>${esc(titleOf(md).replace(/`/g, ""))} · Docker, from zero to production</title>
-  <link rel="stylesheet" href="${css}">
+  <link rel="stylesheet" href="${asset("book.css")}">
+  <script src="${asset("book.js")}" defer></script>
 </head>
-<body>
-  <header class="top"><a class="home" href="${rel("README.md")}">Docker, from zero to production</a><a class="gh" href="${REPO.replace("/blob/main", "")}">GitHub</a></header>
+<body${md === "README.md" ? ' class="home-page"' : ""}>
+  <div class="reading" aria-hidden="true"><span></span></div>
+  <header class="top"><a class="home" href="${rel("README.md")}"><span class="logo" aria-hidden="true"></span>Docker, from zero to production</a>
+    <span class="top-actions"><button class="theme" type="button" aria-label="Switch light or dark">◐</button><a class="gh" href="${REPO.replace("/blob/main", "")}">GitHub</a></span></header>
   <div class="layout">
-    <nav class="toc" aria-label="Chapters"><ol>${toc}</ol></nav>
+    <nav class="toc" aria-label="Chapters"><input class="toc-filter" type="search" placeholder="Filter chapters" aria-label="Filter chapters"><div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p><ol>${toc}</ol></nav>
     <main>
-${blocks(text, md)}
+${body}
+      ${isChapter ? `<p class="done-row"><button class="mark-done" type="button" data-page="${md}" aria-pressed="false">Mark as done</button><span>Saved in this browser only.</span></p>` : ""}
       <nav class="pager" aria-label="Pages">${nav(pages[at - 1], "prev")}${nav(pages[at + 1], "next")}</nav>
     </main>
   </div>
@@ -137,7 +165,7 @@ ${blocks(text, md)}
 
 // { "site/book/<page>.html": html } for every page, plus the stylesheet.
 function all() {
-  const files = { "site/book/book.css": fs.readFileSync(path.join(__dirname, "book.css"), "utf8") };
+  const files = Object.fromEntries(["book.css", "book.js", "bg.svg"].map((f) => [`site/book/${f}`, fs.readFileSync(path.join(__dirname, f), "utf8")]));
   for (const md of pages) files[`site/book/${pageOf(md)}`] = render(md);
   return files;
 }
