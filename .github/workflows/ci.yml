@@ -24,6 +24,9 @@ jobs:
       - name: The course matches the site data and its links resolve
         run: node tests/check_course.js
 
+      - name: The book's website matches the book, and every link resolves
+        run: node tests/check_book.js
+
       - name: Error search answers real pasted errors, and only those
         run: node tests/check_doctor_search.js
 
@@ -35,3 +38,13 @@ jobs:
 
       - name: Dockerfile X-ray
         run: node tests/check_xray.js
+
+  book-examples:
+    name: Book examples run on real Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Build and run every example in the book
+        run: tools/test-book-examples.sh

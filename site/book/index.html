@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Docker, from zero to production · Docker, from zero to production</title>
+  <link rel="stylesheet" href="book.css">
+</head>
+<body>
+  <header class="top"><a class="home" href="index.html">Docker, from zero to production</a><a class="gh" href="https://github.com/SandeepKomal/Docker">GitHub</a></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><ol><li aria-current="page"><a href="index.html">Docker, from zero to production</a></li><li><a href="01-what-is-docker/index.html">01 · What Docker is, and why it exists</a></li><li><a href="02-first-container/index.html">02 · Your first container</a></li><li><a href="03-images/index.html">03 · Images, tags and layers</a></li><li><a href="04-your-first-dockerfile/index.html">04 · Your first Dockerfile</a></li><li><a href="05-build-cache-and-small-images/index.html">05 · Build cache and small images</a></li><li><a href="06-data/index.html">06 · Data: volumes and bind mounts</a></li><li><a href="07-networking/index.html">07 · Networking</a></li><li><a href="08-configuration-and-secrets/index.html">08 · Configuration and secrets</a></li><li><a href="09-docker-compose/index.html">09 · Docker Compose</a></li><li><a href="10-a-full-app/index.html">10 · A full app with Compose</a></li><li><a href="11-production/index.html">11 · Running in production</a></li><li><a href="12-security/index.html">12 · Security</a></li><li><a href="13-publishing/index.html">13 · Publishing images</a></li><li><a href="14-ci/index.html">14 · Docker in CI</a></li><li><a href="15-troubleshooting/index.html">15 · Troubleshooting</a></li><li><a href="16-docker-captain/index.html">16 · The road to Docker Captain</a></li><li><a href="reference/commands.html">Reference · Docker commands</a></li><li><a href="reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="reference/compose.html">Reference · Compose file keys</a></li><li><a href="reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="docker-from-zero-to-production">Docker, from zero to production</h1>
+<p>A book you read on GitHub, with every example tested. It starts at &quot;what is a container?&quot; and ends with a multi-platform image published from CI, and every chapter has its own working files to build and run.</p>
+<p><strong>How to read it:</strong> in order. Each chapter assumes the ones before it, says at the top what you will be able to do, explains the idea in plain words, gives you commands to type yourself and ends with questions to check you understood. Run everything; reading is not enough.</p>
+<p><strong>What you need:</strong> Docker installed (chapter 2) and a terminal. Nothing else; every example is in this folder.</p>
+<h2 id="part-1-containers">Part 1 · Containers</h2>
+<div class="table"><table><thead><tr><th>Chapter</th><th>You will be able to</th></tr></thead><tbody><tr><td><a href="01-what-is-docker/index.html">01 · What Docker is, and why it exists</a></td><td>Explain images, containers, registries and what <code>docker run</code> does</td></tr><tr><td><a href="02-first-container/index.html">02 · Your first container</a></td><td>Run, inspect, stop and remove containers; read exit codes</td></tr><tr><td><a href="03-images/index.html">03 · Images, tags and layers</a></td><td>Name images precisely, see their layers, tidy your disk</td></tr></tbody></table></div>
+<h2 id="part-2-building-images">Part 2 · Building images</h2>
+<div class="table"><table><thead><tr><th>Chapter</th><th>You will be able to</th></tr></thead><tbody><tr><td><a href="04-your-first-dockerfile/index.html">04 · Your first Dockerfile</a></td><td>Write a Dockerfile and containerise your own app</td></tr><tr><td><a href="05-build-cache-and-small-images/index.html">05 · Build cache and small images</a></td><td>Build in seconds and ship 13 MB images with multi-stage builds</td></tr></tbody></table></div>
+<h2 id="part-3-data-networks-and-configuration">Part 3 · Data, networks and configuration</h2>
+<div class="table"><table><thead><tr><th>Chapter</th><th>You will be able to</th></tr></thead><tbody><tr><td><a href="06-data/index.html">06 · Data: volumes and bind mounts</a></td><td>Keep data safe across container restarts</td></tr><tr><td><a href="07-networking/index.html">07 · Networking</a></td><td>Connect containers by name and publish ports safely</td></tr><tr><td><a href="08-configuration-and-secrets/index.html">08 · Configuration and secrets</a></td><td>Configure one image for every environment, with no secrets inside</td></tr></tbody></table></div>
+<h2 id="part-4-compose">Part 4 · Compose</h2>
+<div class="table"><table><thead><tr><th>Chapter</th><th>You will be able to</th></tr></thead><tbody><tr><td><a href="09-docker-compose/index.html">09 · Docker Compose</a></td><td>Describe and run several containers with one file</td></tr><tr><td><a href="10-a-full-app/index.html">10 · A full app with Compose</a></td><td>Run a web, API and database app with health checks, a volume and a secret</td></tr></tbody></table></div>
+<h2 id="part-5-production">Part 5 · Production</h2>
+<div class="table"><table><thead><tr><th>Chapter</th><th>You will be able to</th></tr></thead><tbody><tr><td><a href="11-production/index.html">11 · Running in production</a></td><td>Set restart policies, resource limits and log rotation</td></tr><tr><td><a href="12-security/index.html">12 · Security</a></td><td>Run without root, scan images and drop privileges</td></tr><tr><td><a href="13-publishing/index.html">13 · Publishing images</a></td><td>Push to a registry with trustworthy tags, for Intel and ARM</td></tr><tr><td><a href="14-ci/index.html">14 · Docker in CI</a></td><td>Build, cache and publish images from GitHub Actions</td></tr><tr><td><a href="15-troubleshooting/index.html">15 · Troubleshooting</a></td><td>Follow a routine that finds the cause of any broken container</td></tr><tr><td><a href="16-docker-captain/index.html">16 · The road to Docker Captain</a></td><td>Turn what you learned into community work Docker recognises</td></tr></tbody></table></div>
+<h2 id="reference">Reference</h2>
+<p>Come back to these while you work: <a href="reference/commands.html">commands</a> · <a href="reference/dockerfile.html">Dockerfile instructions</a> · <a href="reference/compose.html">Compose keys</a> · <a href="reference/glossary.html">glossary</a> · <a href="https://github.com/SandeepKomal/Docker/blob/main/course/errors.md">every error explained</a></p>
+<h2 id="every-example-is-tested">Every example is tested</h2>
+<p><a href="https://github.com/SandeepKomal/Docker/blob/main/tools/test-book-examples.sh"><code>tools/test-book-examples.sh</code></a> builds and runs the examples of chapters 4, 5, 9, 10 and 12 with real Docker and checks that each one answers, and CI runs it on every change. If an example in this book does not work for you, that is a bug: please <a href="https://github.com/SandeepKomal/Docker/issues">open an issue</a>.</p>
+      <nav class="pager" aria-label="Pages"><span></span><a class="pager-next" href="01-what-is-docker/index.html"><span>Next</span>01 · What Docker is, and why it exists</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>

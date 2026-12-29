@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>08 · Configuration and secrets · Docker, from zero to production</title>
+  <link rel="stylesheet" href="../book.css">
+</head>
+<body>
+  <header class="top"><a class="home" href="../index.html">Docker, from zero to production</a><a class="gh" href="https://github.com/SandeepKomal/Docker">GitHub</a></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><ol><li><a href="../index.html">Docker, from zero to production</a></li><li><a href="../01-what-is-docker/index.html">01 · What Docker is, and why it exists</a></li><li><a href="../02-first-container/index.html">02 · Your first container</a></li><li><a href="../03-images/index.html">03 · Images, tags and layers</a></li><li><a href="../04-your-first-dockerfile/index.html">04 · Your first Dockerfile</a></li><li><a href="../05-build-cache-and-small-images/index.html">05 · Build cache and small images</a></li><li><a href="../06-data/index.html">06 · Data: volumes and bind mounts</a></li><li><a href="../07-networking/index.html">07 · Networking</a></li><li aria-current="page"><a href="index.html">08 · Configuration and secrets</a></li><li><a href="../09-docker-compose/index.html">09 · Docker Compose</a></li><li><a href="../10-a-full-app/index.html">10 · A full app with Compose</a></li><li><a href="../11-production/index.html">11 · Running in production</a></li><li><a href="../12-security/index.html">12 · Security</a></li><li><a href="../13-publishing/index.html">13 · Publishing images</a></li><li><a href="../14-ci/index.html">14 · Docker in CI</a></li><li><a href="../15-troubleshooting/index.html">15 · Troubleshooting</a></li><li><a href="../16-docker-captain/index.html">16 · The road to Docker Captain</a></li><li><a href="../reference/commands.html">Reference · Docker commands</a></li><li><a href="../reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="../reference/compose.html">Reference · Compose file keys</a></li><li><a href="../reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="08-configuration-and-secrets">08 · Configuration and secrets</h1>
+<blockquote><p>By the end of this chapter one image runs in every environment, configured from outside, and no password is ever baked into it.</p></blockquote>
+<h2 id="build-once-configure-at-run-time">Build once, configure at run time</h2>
+<p>The same image should go to development, staging and production. What differs between them is configuration, and that comes from outside the image:</p>
+<pre class="code lang-bash"><code>docker run -e LOG_LEVEL=debug -e DB_HOST=db myapp:1.0
+docker run --env-file ./staging.env myapp:1.0        # many variables from a file</code></pre>
+<h2 id="where-secrets-must-never-go">Where secrets must never go</h2>
+<div class="table"><table><thead><tr><th>Never</th><th>Why</th></tr></thead><tbody><tr><td><code>ENV DB_PASSWORD=...</code> or <code>ARG TOKEN=...</code> in a Dockerfile</td><td>It is stored in the image's metadata and history. Anyone who pulls the image can read it with <code>docker image history</code> or <code>docker image inspect</code>.</td></tr><tr><td><code>COPY .env .</code></td><td>The file becomes a layer, and deleting it in a later layer does not remove it from the earlier one.</td></tr><tr><td>A secret committed to Git</td><td>It is in the history forever. Rotate it.</td></tr></tbody></table></div>
+<p>Environment variables are better than baking a secret in, but they are still visible to anyone who can run <code>docker inspect</code>, and they leak into crash reports and child processes.</p>
+<h2 id="secrets-as-files">Secrets as files</h2>
+<p>Compose (and Swarm and Kubernetes) can mount a secret as a file in memory at <code>/run/secrets/&lt;name&gt;</code>. The app reads the file; nothing appears in <code>docker inspect</code>:</p>
+<pre class="code lang-yaml"><code>services:
+  api:
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+secrets:
+  db_password:
+    file: ./db_password.txt      # git-ignored, generated with: openssl rand -hex 16</code></pre>
+<p>Many official images understand the <code>_FILE</code> convention: <code>POSTGRES_PASSWORD_FILE</code>, <code>MYSQL_PASSWORD_FILE</code>. Chapter 10 uses exactly this.</p>
+<h2 id="secrets-at-build-time">Secrets at build time</h2>
+<p>When the build itself needs a secret, for example a token for a private package registry, pass it as a build secret. It is available to one <code>RUN</code> step and never written to a layer:</p>
+<pre class="code lang-dockerfile"><code>RUN --mount=type=secret,id=npm_token \
+    NPM_TOKEN=&quot;$(cat /run/secrets/npm_token)&quot; npm ci</code></pre>
+<pre class="code lang-bash"><code>docker build --secret id=npm_token,src=$HOME/.npm_token .</code></pre>
+<p><strong>Next:</strong> <a href="../09-docker-compose/index.html">09 · Docker Compose</a></p>
+      <nav class="pager" aria-label="Pages"><a class="pager-prev" href="../07-networking/index.html"><span>Previous</span>07 · Networking</a><a class="pager-next" href="../09-docker-compose/index.html"><span>Next</span>09 · Docker Compose</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>

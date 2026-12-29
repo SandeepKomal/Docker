@@ -56,7 +56,7 @@ Go in order: each lesson assumes the ones before it.
 
 ## Also in this folder
 
-- [library.md](library.md): every file in this repository and what it is (30)
+- [library.md](library.md): every file in this repository and what it is (72)
 - [errors.md](errors.md): every error explained (66)
 - [cheat-sheet.md](cheat-sheet.md): 89 commands
 

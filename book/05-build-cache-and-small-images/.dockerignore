@@ -1,0 +1,5 @@
+# Keep the build context small and free of secrets.
+.git
+*.md
+.env
+Dockerfile

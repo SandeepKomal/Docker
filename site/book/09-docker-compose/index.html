@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>09 · Docker Compose · Docker, from zero to production</title>
+  <link rel="stylesheet" href="../book.css">
+</head>
+<body>
+  <header class="top"><a class="home" href="../index.html">Docker, from zero to production</a><a class="gh" href="https://github.com/SandeepKomal/Docker">GitHub</a></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><ol><li><a href="../index.html">Docker, from zero to production</a></li><li><a href="../01-what-is-docker/index.html">01 · What Docker is, and why it exists</a></li><li><a href="../02-first-container/index.html">02 · Your first container</a></li><li><a href="../03-images/index.html">03 · Images, tags and layers</a></li><li><a href="../04-your-first-dockerfile/index.html">04 · Your first Dockerfile</a></li><li><a href="../05-build-cache-and-small-images/index.html">05 · Build cache and small images</a></li><li><a href="../06-data/index.html">06 · Data: volumes and bind mounts</a></li><li><a href="../07-networking/index.html">07 · Networking</a></li><li><a href="../08-configuration-and-secrets/index.html">08 · Configuration and secrets</a></li><li aria-current="page"><a href="index.html">09 · Docker Compose</a></li><li><a href="../10-a-full-app/index.html">10 · A full app with Compose</a></li><li><a href="../11-production/index.html">11 · Running in production</a></li><li><a href="../12-security/index.html">12 · Security</a></li><li><a href="../13-publishing/index.html">13 · Publishing images</a></li><li><a href="../14-ci/index.html">14 · Docker in CI</a></li><li><a href="../15-troubleshooting/index.html">15 · Troubleshooting</a></li><li><a href="../16-docker-captain/index.html">16 · The road to Docker Captain</a></li><li><a href="../reference/commands.html">Reference · Docker commands</a></li><li><a href="../reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="../reference/compose.html">Reference · Compose file keys</a></li><li><a href="../reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="09-docker-compose">09 · Docker Compose</h1>
+<blockquote><p>By the end of this chapter you describe an app of several containers in one file and start it with one command.</p></blockquote>
+<h2 id="why-compose">Why Compose</h2>
+<p>Chapters 2 to 8 used long <code>docker run</code> lines with ports, networks, volumes and variables. With two or more containers that gets error-prone. Compose writes the same thing down once, in <code>compose.yaml</code>, so it can be reviewed, versioned and run by anyone.</p>
+<h2 id="the-files-in-this-folder">The files in this folder</h2>
+<div class="table"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/09-docker-compose/compose.yaml"><code>compose.yaml</code></a></td><td>Two services: the app from chapter 4, and nginx in front of it.</td></tr><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/09-docker-compose/nginx.conf"><code>nginx.conf</code></a></td><td>Sends every request on to the app service.</td></tr></tbody></table></div>
+<pre class="code lang-bash"><code>cd book/09-docker-compose
+docker compose up -d --build      # build the app image, create a network, start both
+curl http://localhost:8080        # Hello from compose!
+docker compose ps
+docker compose logs -f app        # follow one service's logs (Ctrl+C to stop following)
+docker compose down               # stop and remove the containers and the network</code></pre>
+<h2 id="what-compose-does-for-you">What Compose does for you</h2>
+<ul><li><strong>A network per project.</strong> Every service joins it, and every service is reachable <strong>by its name</strong>: nginx reaches the app at <code>http://app:8000</code>.</li><li><strong>Names.</strong> Containers are named <code>&lt;project&gt;-&lt;service&gt;-1</code>; the project name defaults to the folder name.</li><li><strong>Builds.</strong> <code>build:</code> points at a folder with a Dockerfile; <code>image:</code> uses a ready-made image.</li><li><strong>Order.</strong> <code>depends_on</code> starts <code>app</code> before <code>proxy</code>. It does <strong>not</strong> wait until the app is *ready*; chapter 10 adds health checks for that.</li></ul>
+<h2 id="the-parts-of-a-service">The parts of a service</h2>
+<pre class="code lang-yaml"><code>services:
+  api:
+    build: ./api                  # or: image: ghcr.io/me/api:1.2
+    ports: [&quot;8000:8000&quot;]          # host:container
+    environment:
+      LOG_LEVEL: info
+    env_file: [.env]              # many variables from a file
+    volumes:
+      - data:/var/lib/data        # named volume
+      - ./config:/config:ro       # bind mount, read-only
+    depends_on: [db]
+    restart: unless-stopped
+volumes:
+  data:</code></pre>
+<h2 id="everyday-commands">Everyday commands</h2>
+<div class="table"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>docker compose up -d</code></td><td>Create and start everything, in the background.</td></tr><tr><td><code>docker compose up -d --build</code></td><td>Rebuild images first.</td></tr><tr><td><code>docker compose ps</code> / <code>logs -f &lt;service&gt;</code></td><td>Status, and logs.</td></tr><tr><td><code>docker compose exec &lt;service&gt; sh</code></td><td>A shell in a running service.</td></tr><tr><td><code>docker compose run --rm &lt;service&gt; &lt;cmd&gt;</code></td><td>A one-off container, such as a migration.</td></tr><tr><td><code>docker compose config</code></td><td>The final file after variables and overrides are applied. Great for debugging.</td></tr><tr><td><code>docker compose down</code></td><td>Stop and remove containers and the network. <code>-v</code> also removes volumes.</td></tr></tbody></table></div>
+<p><strong>Next:</strong> <a href="../10-a-full-app/index.html">10 · A full app with Compose</a></p>
+      <nav class="pager" aria-label="Pages"><a class="pager-prev" href="../08-configuration-and-secrets/index.html"><span>Previous</span>08 · Configuration and secrets</a><a class="pager-next" href="../10-a-full-app/index.html"><span>Next</span>10 · A full app with Compose</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>

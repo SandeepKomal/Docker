@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>12 · Security · Docker, from zero to production</title>
+  <link rel="stylesheet" href="../book.css">
+</head>
+<body>
+  <header class="top"><a class="home" href="../index.html">Docker, from zero to production</a><a class="gh" href="https://github.com/SandeepKomal/Docker">GitHub</a></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><ol><li><a href="../index.html">Docker, from zero to production</a></li><li><a href="../01-what-is-docker/index.html">01 · What Docker is, and why it exists</a></li><li><a href="../02-first-container/index.html">02 · Your first container</a></li><li><a href="../03-images/index.html">03 · Images, tags and layers</a></li><li><a href="../04-your-first-dockerfile/index.html">04 · Your first Dockerfile</a></li><li><a href="../05-build-cache-and-small-images/index.html">05 · Build cache and small images</a></li><li><a href="../06-data/index.html">06 · Data: volumes and bind mounts</a></li><li><a href="../07-networking/index.html">07 · Networking</a></li><li><a href="../08-configuration-and-secrets/index.html">08 · Configuration and secrets</a></li><li><a href="../09-docker-compose/index.html">09 · Docker Compose</a></li><li><a href="../10-a-full-app/index.html">10 · A full app with Compose</a></li><li><a href="../11-production/index.html">11 · Running in production</a></li><li aria-current="page"><a href="index.html">12 · Security</a></li><li><a href="../13-publishing/index.html">13 · Publishing images</a></li><li><a href="../14-ci/index.html">14 · Docker in CI</a></li><li><a href="../15-troubleshooting/index.html">15 · Troubleshooting</a></li><li><a href="../16-docker-captain/index.html">16 · The road to Docker Captain</a></li><li><a href="../reference/commands.html">Reference · Docker commands</a></li><li><a href="../reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="../reference/compose.html">Reference · Compose file keys</a></li><li><a href="../reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="12-security">12 · Security</h1>
+<blockquote><p>By the end of this chapter your images contain only what they need, run without root, and are scanned before they ship.</p></blockquote>
+<h2 id="the-files-in-this-folder">The files in this folder</h2>
+<div class="table"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/12-security/Dockerfile"><code>Dockerfile</code></a></td><td>The chapter 4 app, running as an unprivileged user.</td></tr><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/12-security/compose.yaml"><code>compose.yaml</code></a></td><td>Runs it with a read-only file system, no Linux capabilities and resource limits.</td></tr><tr><td><a href="https://github.com/SandeepKomal/Docker/blob/main/book/12-security/app.py"><code>app.py</code></a></td><td>The same app as chapter 4.</td></tr></tbody></table></div>
+<pre class="code lang-bash"><code>cd book/12-security
+docker compose up -d --build
+docker compose exec app id        # uid=10001: not root
+curl http://localhost:8000
+docker compose down</code></pre>
+<h2 id="a-checklist-in-order-of-value">A checklist, in order of value</h2>
+<ol><li><strong>Do not run as root.</strong> Add a user and <code>USER</code> it. If an attacker breaks out of your app, they are an unprivileged user, not root.</li><li><strong>Ship less.</strong> Multi-stage builds and slim or distroless bases (chapter 5): no compilers, shells or package managers for an attacker to use.</li><li><strong>Pin and update the base.</strong> <code>python:3.13-slim</code>, not <code>python</code>, and rebuild regularly to pick up security fixes.</li><li><p><strong>Scan images.</strong> Find known vulnerabilities in the packages inside:</p>
+<pre class="code lang-bash"><code>docker scout cves first-image          # ships with Docker Desktop; a CLI plugin elsewhere
+trivy image first-image                # open-source alternative, also used in CI</code></pre></li><li><strong>Drop privileges at run time.</strong> As in <code>compose.yaml</code>: <code>read_only: true</code>, <code>cap_drop: [ALL]</code>, <code>security_opt: [&quot;no-new-privileges:true&quot;]</code>, resource and process limits.</li><li><strong>Keep secrets out of images</strong> (chapter 8).</li><li><strong>Publish only what must be public</strong>, and bind the rest to <code>127.0.0.1</code> (chapter 7).</li></ol>
+<h2 id="things-never-to-do">Things never to do</h2>
+<ul><li><strong><code>--privileged</code>.</strong> It gives the container almost every power of the host.</li><li><strong>Mounting <code>/var/run/docker.sock</code> into a container.</strong> Whoever controls that socket controls Docker, and so the host.</li><li><strong><code>curl ... | sh</code> in a Dockerfile</strong> from a source you have not pinned and checked.</li></ul>
+<h2 id="further-reading">Further reading</h2>
+<ul><li>The <a href="https://docs.docker.com/engine/security/">Docker security documentation</a>.</li><li>The <a href="https://www.cisecurity.org/benchmark/docker">CIS Docker Benchmark</a>, a detailed hardening checklist.</li><li>This repository's own <a href="https://github.com/SandeepKomal/Docker/blob/main/docs/container-security-lab/README.md">container security lab</a>.</li></ul>
+<p><strong>Next:</strong> <a href="../13-publishing/index.html">13 · Publishing images</a></p>
+      <nav class="pager" aria-label="Pages"><a class="pager-prev" href="../11-production/index.html"><span>Previous</span>11 · Running in production</a><a class="pager-next" href="../13-publishing/index.html"><span>Next</span>13 · Publishing images</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>

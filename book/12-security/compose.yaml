@@ -1,0 +1,11 @@
+# Run it with the fewest privileges that still work.
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]   # reachable from this machine only
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 64M, pids: 100 }

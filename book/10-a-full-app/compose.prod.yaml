@@ -1,0 +1,25 @@
+# Production settings, layered on top: docker compose -f compose.yaml -f compose.prod.yaml up -d
+services:
+  web:
+    restart: unless-stopped
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }   # rotate logs so they cannot fill the disk
+
+  api:
+    restart: unless-stopped
+    read_only: true                # nothing in the container can be changed at run time
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 256M }
+    logging: *logs
+
+  db:
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 512M }
+    logging: *logs

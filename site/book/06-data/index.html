@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>06 · Data: volumes and bind mounts · Docker, from zero to production</title>
+  <link rel="stylesheet" href="../book.css">
+</head>
+<body>
+  <header class="top"><a class="home" href="../index.html">Docker, from zero to production</a><a class="gh" href="https://github.com/SandeepKomal/Docker">GitHub</a></header>
+  <div class="layout">
+    <nav class="toc" aria-label="Chapters"><ol><li><a href="../index.html">Docker, from zero to production</a></li><li><a href="../01-what-is-docker/index.html">01 · What Docker is, and why it exists</a></li><li><a href="../02-first-container/index.html">02 · Your first container</a></li><li><a href="../03-images/index.html">03 · Images, tags and layers</a></li><li><a href="../04-your-first-dockerfile/index.html">04 · Your first Dockerfile</a></li><li><a href="../05-build-cache-and-small-images/index.html">05 · Build cache and small images</a></li><li aria-current="page"><a href="index.html">06 · Data: volumes and bind mounts</a></li><li><a href="../07-networking/index.html">07 · Networking</a></li><li><a href="../08-configuration-and-secrets/index.html">08 · Configuration and secrets</a></li><li><a href="../09-docker-compose/index.html">09 · Docker Compose</a></li><li><a href="../10-a-full-app/index.html">10 · A full app with Compose</a></li><li><a href="../11-production/index.html">11 · Running in production</a></li><li><a href="../12-security/index.html">12 · Security</a></li><li><a href="../13-publishing/index.html">13 · Publishing images</a></li><li><a href="../14-ci/index.html">14 · Docker in CI</a></li><li><a href="../15-troubleshooting/index.html">15 · Troubleshooting</a></li><li><a href="../16-docker-captain/index.html">16 · The road to Docker Captain</a></li><li><a href="../reference/commands.html">Reference · Docker commands</a></li><li><a href="../reference/dockerfile.html">Reference · Dockerfile instructions</a></li><li><a href="../reference/compose.html">Reference · Compose file keys</a></li><li><a href="../reference/glossary.html">Reference · Glossary</a></li></ol></nav>
+    <main>
+<h1 id="06-data-volumes-and-bind-mounts">06 · Data: volumes and bind mounts</h1>
+<blockquote><p>By the end of this chapter your data survives <code>docker rm</code>, and you know which kind of storage to use when.</p></blockquote>
+<h2 id="the-container-s-own-files-are-temporary">The container's own files are temporary</h2>
+<p>Everything a container writes goes into its writable layer, and that layer is deleted with the container:</p>
+<pre class="code lang-bash"><code>docker run --name note alpine:3.20 sh -c 'echo hello &gt; /data.txt'
+docker rm note            # /data.txt is gone for good</code></pre>
+<p>For anything you want to keep, mount storage from outside the container.</p>
+<h2 id="three-kinds-of-mount">Three kinds of mount</h2>
+<div class="table"><table><thead><tr><th>Kind</th><th>Syntax</th><th>Lives in</th><th>Use it for</th></tr></thead><tbody><tr><td><strong>Volume</strong></td><td><code>-v pgdata:/var/lib/postgresql/data</code></td><td>Docker's own area, managed by Docker</td><td>Databases and any data the app owns. The default choice.</td></tr><tr><td><strong>Bind mount</strong></td><td><code>-v &quot;$PWD/site&quot;:/usr/share/nginx/html:ro</code></td><td>A folder you choose on the host</td><td>Source code while developing; config files.</td></tr><tr><td><strong>tmpfs</strong></td><td><code>--tmpfs /tmp</code></td><td>Memory only</td><td>Scratch files and secrets that must never touch disk.</td></tr></tbody></table></div>
+<h2 id="volumes">Volumes</h2>
+<pre class="code lang-bash"><code>docker volume create pgdata
+docker run -d --name db -e POSTGRES_PASSWORD=practice-only \
+  -v pgdata:/var/lib/postgresql/data postgres:17-alpine
+docker rm -f db                     # the container is gone...
+docker run -d --name db -e POSTGRES_PASSWORD=practice-only \
+  -v pgdata:/var/lib/postgresql/data postgres:17-alpine   # ...the data is still there
+docker volume ls
+docker volume inspect pgdata        # where it lives on the host
+docker rm -f db &amp;&amp; docker volume rm pgdata</code></pre>
+<h2 id="bind-mounts">Bind mounts</h2>
+<pre class="code lang-bash"><code>mkdir -p site &amp;&amp; echo '&lt;h1&gt;Mounted&lt;/h1&gt;' &gt; site/index.html
+docker run -d --name web -p 8080:80 -v &quot;$PWD/site&quot;:/usr/share/nginx/html:ro nginx:1.27-alpine
+echo '&lt;h1&gt;Changed without a rebuild&lt;/h1&gt;' &gt; site/index.html   # reload the page
+docker rm -f web</code></pre>
+<p><code>:ro</code> makes the mount read-only inside the container. Use it whenever the container only needs to read.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul><li><strong>A bind mount hides the image's files.</strong> Mounting an empty host folder over <code>/app</code> makes <code>/app</code> look empty inside the container.</li><li><strong>Permission denied on a bind mount.</strong> The container's user ID does not own the host folder. Match the UID, or use a volume.</li><li><strong><code>docker compose down -v</code> deletes your database.</strong> <code>-v</code> removes the named volumes too. Leave it off unless you mean it.</li></ul>
+<h2 id="back-up-a-volume">Back up a volume</h2>
+<pre class="code lang-bash"><code>docker run --rm -v pgdata:/data -v &quot;$PWD&quot;:/backup alpine:3.20 \
+  tar czf /backup/pgdata.tgz -C /data .</code></pre>
+<p><strong>Next:</strong> <a href="../07-networking/index.html">07 · Networking</a></p>
+      <nav class="pager" aria-label="Pages"><a class="pager-prev" href="../05-build-cache-and-small-images/index.html"><span>Previous</span>05 · Build cache and small images</a><a class="pager-next" href="../07-networking/index.html"><span>Next</span>07 · Networking</a></nav>
+    </main>
+  </div>
+  <footer><p>Every example in this book is tested with real Docker. Docker® is a registered trademark of Docker, Inc.; this book is independent and not affiliated with Docker, Inc.</p></footer>
+</body>
+</html>

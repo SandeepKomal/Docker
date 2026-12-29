@@ -16,15 +16,17 @@
 
 **[Open the learning site](https://sandeepkomal.github.io/Docker/)** · [Troubleshoot an error](https://sandeepkomal.github.io/Docker/#doctor) · [Every error on one page](https://sandeepkomal.github.io/Docker/problems.html)
 
-## Start here: the course
+## Start here: the book
 
-New to Docker? Follow **[the course](course/README.md)** in order: 17 lessons from the first step to production. Each lesson says what you will learn, gives you a lab to type out yourself, and links the reference files in this repository and the incidents to practise in your browser.
+**[Docker, from zero to production](book/README.md)** is a book you read right here: 16 chapters from "what is a container?" to Compose, security, publishing and CI, each with its own working Dockerfiles and Compose files, tested with real Docker on every change. It is also a website: [read it online](https://sandeepkomal.github.io/Docker/book/).
 
-[Every file in this repository](course/library.md) (30) · [Every error explained](course/errors.md) (66) · [Cheat sheet](course/cheat-sheet.md)
+Keep the reference open while you work: [commands](book/reference/commands.md) · [Dockerfile](book/reference/dockerfile.md) · [Compose](book/reference/compose.md) · [glossary](book/reference/glossary.md) · [every error explained](course/errors.md) · [every file in this repository](course/library.md)
+
+Practise with real incidents in [the course](course/README.md) (17 hands-on lessons) and [the playground](https://sandeepkomal.github.io/Docker/).
 
 ## Contents
 
-- [Start here: the course](#start-here-the-course)
+- [Start here: the book](#start-here-the-book)
 - [Learn it in your browser](#learn-it-in-your-browser)
 - [What's in this repository](#whats-in-this-repository)
 - [Quick start](#quick-start)
