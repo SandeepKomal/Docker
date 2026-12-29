@@ -139,6 +139,7 @@ function render(md) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>${esc(titleOf(md).replace(/`/g, ""))} · Docker, from zero to production</title>
   <link rel="stylesheet" href="${asset("book.css")}">
@@ -147,7 +148,7 @@ function render(md) {
 <body${md === "README.md" ? ' class="home-page"' : ""}>
   <div class="reading" aria-hidden="true"><span></span></div>
   <header class="top"><a class="home" href="${rel("README.md")}"><span class="logo" aria-hidden="true"></span>Docker, from zero to production</a>
-    <span class="top-actions"><button class="theme" type="button" aria-label="Switch light or dark">◐</button><a class="gh" href="${REPO.replace("/blob/main", "")}">GitHub</a></span></header>
+    <span class="top-actions"><button class="theme" type="button" aria-label="Switch light or dark">◐</button></span></header>
   <div class="layout">
     <nav class="toc" aria-label="Chapters"><input class="toc-filter" type="search" placeholder="Filter chapters" aria-label="Filter chapters"><div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p><ol>${toc}</ol></nav>
     <main>
