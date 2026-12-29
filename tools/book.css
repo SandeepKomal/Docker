@@ -132,13 +132,13 @@ pre.code:hover .copy, .copy:focus-visible { opacity: 1; }
 .home-page main > h2 { border-top: 0; }
 
 /* A faint stack of containers behind every page */
-body { background-image: url("bg.svg"); background-repeat: no-repeat; background-position: right -80px bottom -40px; background-size: 520px auto; background-attachment: fixed; }
+body { background-image: url("bg.svg"); background-repeat: no-repeat; background-position: right -60px bottom -30px; background-size: 760px auto; background-attachment: fixed; }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero-art { order: -1; max-width: 360px; }
   .hero h1 { font-size: 2.1rem; }
-  body { background-size: 300px auto; }
+  body { background-size: 420px auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-art .float, .hero-art .b4, .hero-art .b5, .hero-art .b6 { animation: none; }

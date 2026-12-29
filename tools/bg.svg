@@ -1,18 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" aria-hidden="true">
-  <!-- Original artwork: a stack of shipping containers, each a rounded box with ribs. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" aria-hidden="true">
+  <!-- Original artwork: a container ship on waves, used as a faint watermark behind the book. -->
   <defs>
-    <g id="box">
-      <rect x="0" y="0" width="150" height="62" rx="8"/>
-      
-    </g>
+    <g id="c"><rect width="110" height="56" rx="7"/><path d="M18 10v36M36 10v36M54 10v36M72 10v36M90 10v36" stroke="#178092" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/></g>
   </defs>
-  <g fill="#178092" fill-opacity=".05" stroke="none">
-    <use href="#box" x="80" y="300"/>
-    <use href="#box" x="245" y="300"/>
-    <use href="#box" x="410" y="300"/>
-    <use href="#box" x="162" y="224"/>
-    <use href="#box" x="327" y="224"/>
-    <use href="#box" x="245" y="148"/>
-    <use href="#box" x="420" y="60"/>
+  <g fill="#178092" fill-opacity=".09">
+    <use href="#c" x="190" y="250"/><use href="#c" x="310" y="250"/><use href="#c" x="430" y="250"/><use href="#c" x="550" y="250"/>
+    <use href="#c" x="250" y="186"/><use href="#c" x="370" y="186"/><use href="#c" x="490" y="186"/>
+    <use href="#c" x="310" y="122"/><use href="#c" x="430" y="122"/>
+    <rect x="690" y="150" width="70" height="156" rx="8"/>
+    <rect x="706" y="166" width="38" height="22" rx="4" fill-opacity=".6"/>
+    <path d="M110 318h680l-70 92H190z"/>
+    <path d="M40 450c45 0 45-24 90-24s45 24 90 24 45-24 90-24 45 24 90 24 45-24 90-24 45 24 90 24 45-24 90-24 45 24 90 24 45-24 90-24" fill="none" stroke="#178092" stroke-opacity=".09" stroke-width="12" stroke-linecap="round"/>
+    <path d="M100 500c45 0 45-20 90-20s45 20 90 20 45-20 90-20 45 20 90 20 45-20 90-20 45 20 90 20 45-20 90-20" fill="none" stroke="#178092" stroke-opacity=".06" stroke-width="10" stroke-linecap="round"/>
   </g>
 </svg>
