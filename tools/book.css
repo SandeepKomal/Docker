@@ -100,7 +100,7 @@ pre.code:hover .copy, .copy:focus-visible { opacity: 1; }
 .mark-done[aria-pressed="true"] { color: var(--bg); background: var(--accent); }
 
 /* The contents page */
-.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 24px; align-items: center; margin: 0 0 28px; }
+.hero { margin: 0 0 28px; }
 .eyebrow { margin: 0 0 8px; color: var(--accent); font-weight: 600; font-size: 14px; }
 .hero h1 { font-size: 2.8rem; margin-bottom: 14px; }
 .lede { font-size: 1.12rem; color: var(--muted); }
@@ -109,15 +109,6 @@ pre.code:hover .copy, .copy:focus-visible { opacity: 1; }
 .button:hover { text-decoration: none; filter: brightness(1.08); }
 .button.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
 .hero .progress { max-width: 320px; }
-.hero-art svg { width: 100%; height: auto; display: block; }
-.hero-art .b { fill: var(--accent); }
-.hero-art .b1 { opacity: .35; } .hero-art .b2 { opacity: .55; } .hero-art .b3 { opacity: .3; }
-.hero-art .b4 { opacity: .7; } .hero-art .b5 { opacity: .45; } .hero-art .b6 { opacity: .9; } .hero-art .b7 { opacity: .6; }
-.hero-art .float { animation: lift 4.5s ease-in-out infinite; }
-.hero-art .b4, .hero-art .b5, .hero-art .b6 { animation: settle 6s ease-in-out infinite; }
-.hero-art .b5 { animation-delay: -2s; } .hero-art .b6 { animation-delay: -4s; }
-@keyframes lift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-12px, -14px); } }
-@keyframes settle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 0 0 12px; }
 .card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: 16px;
@@ -131,17 +122,11 @@ pre.code:hover .copy, .copy:focus-visible { opacity: 1; }
 .card.is-done .tick { display: grid; }
 .home-page main > h2 { border-top: 0; }
 
-/* A faint stack of containers behind every page */
-body { background-image: url("bg.svg"); background-repeat: no-repeat; background-position: right -60px bottom -30px; background-size: 760px auto; background-attachment: fixed; }
 
 @media (max-width: 900px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .hero-art { order: -1; max-width: 360px; }
-  .hero h1 { font-size: 2.1rem; }
-  body { background-size: 420px auto; }
+    .hero h1 { font-size: 2.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-art .float, .hero-art .b4, .hero-art .b5, .hero-art .b6 { animation: none; }
-  .card, .progress span, .copy { transition: none; }
+    .card, .progress span, .copy { transition: none; }
   .card:hover { transform: none; }
 }

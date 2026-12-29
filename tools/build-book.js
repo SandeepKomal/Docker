@@ -104,14 +104,13 @@ function blocks(md, from) {
   return out.join("\n");
 }
 
-// The contents page: a hero with the artwork, then each part's chapters as cards.
+// The contents page: a short hero, then each part's chapters as cards.
 function contents(text, md) {
   const [intro, ...rest] = text.split(/\n(?=## )/);
   const lines = intro.split("\n").filter((l) => l.trim());
-  const art = fs.readFileSync(path.join(__dirname, "book-art.svg"), "utf8");
   const hero = `<section class="hero"><div class="hero-text"><p class="eyebrow">A free book, every example tested</p><h1>${inline(lines[0].replace(/^# /, ""), md)}</h1><p class="lede">${inline(lines[1], md)}</p>
   <p class="cta"><a class="button" href="${pageOf(chapters[0])}">Start reading</a><a class="button ghost" href="${pageOf(reference[0])}">Reference</a></p>
-  <div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p></div><div class="hero-art">${art}</div></section>`;
+  <div class="progress" aria-hidden="true"><span></span></div><p class="progress-label"></p></div></section>`;
   const how = blocks(lines.slice(2).join("\n\n"), md);
   const parts = rest.filter((sec) => /^## Part/.test(sec)).map((sec) => {
     const [head, ...body] = sec.split("\n");
@@ -165,7 +164,7 @@ ${body}
 
 // { "site/book/<page>.html": html } for every page, plus the stylesheet.
 function all() {
-  const files = Object.fromEntries(["book.css", "book.js", "bg.svg"].map((f) => [`site/book/${f}`, fs.readFileSync(path.join(__dirname, f), "utf8")]));
+  const files = Object.fromEntries(["book.css", "book.js"].map((f) => [`site/book/${f}`, fs.readFileSync(path.join(__dirname, f), "utf8")]));
   for (const md of pages) files[`site/book/${pageOf(md)}`] = render(md);
   return files;
 }
